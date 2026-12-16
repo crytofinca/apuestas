@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#120a24" />
+<title>CryptoFinca Casino</title>
+<style>
+  :root{
+    --bg:#090711; --bg-2:#0f0b1d; --panel:#151028; --panel-2:#0c0918; --panel-3:#1e1738;
+    --sb-purple:#3b1678; --sb-purple-2:#5b21b6; --sb-accent:#a855f7; --sb-accent-2:#9333ea;
+    --border:#281e47; --border-2:#3b2c66;
+    --text:#f3efff; --muted:#9c8ec2; --muted-2:#6c5e91;
+    --gold:#f5b727; --gold-2:#d99b16; --purple-bright:#c084fc; --green:#22c55e;
+    --red:#ef4444; --blue:#38bdf8; --warn:#f59e0b;
+    --radius:12px; --radius-sm:8px; --radius-lg:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+    min-height:100%;overflow-x:hidden}
+  body{overflow-y:auto;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  a{color:var(--gold);text-decoration:none}
+  .hidden{display:none !important}
+
+  #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background:
+      radial-gradient(900px 420px at 50% -8%,rgba(168,85,247,.2),transparent 62%),
+      radial-gradient(700px 360px at 85% 15%,rgba(245,183,39,.11),transparent 60%),
+      var(--bg)}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--sb-accent),var(--gold))}
+  .auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
+  .auth-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 14px var(--sb-accent)}
+  .auth-logo span{font-weight:900;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:var(--purple-bright)}
+  .auth-title{text-align:center;font-size:24px;font-weight:900;margin:6px 0 4px;letter-spacing:-.4px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:13px;transition:.18s}
+  .tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.22)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .field-hint{font-size:11px;color:var(--muted-2);margin-top:4px;line-height:1.35}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);outline:none;transition:.18s}
+  .field input:focus,.field textarea:focus{border-color:var(--sb-accent);background:var(--panel-3)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:46px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+    background:transparent;color:var(--muted);font-size:16px}
+  .pw-toggle:active{background:var(--panel-3)}
+  .forgot-link-wrap{text-align:center;margin-top:12px}
+  .forgot-link{font-size:13px;font-weight:700;color:var(--purple-bright);text-decoration:underline;text-underline-offset:3px;padding:4px 8px}
+  .forgot-link:active{color:var(--gold)}
+
+  .btn{width:100%;padding:13px 14px;border-radius:10px;font-weight:900;font-size:14px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    transition:.15s;border:1px solid rgba(245,183,39,.45);letter-spacing:.2px}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-secondary{background:var(--panel-3);color:var(--text);border:1px solid var(--border-2)}
+  .btn-purple{background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;border:1px solid rgba(192,132,252,.45)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:1px solid rgba(74,222,128,.45);box-shadow:0 4px 12px rgba(34,197,94,.3)}
+  .btn-green:active{transform:scale(.98);background:linear-gradient(180deg,#16a34a,#15803d)}
+  .btn-sm{padding:9px 12px;font-size:12px;width:auto;border-radius:8px}
+  .msg{margin-top:10px;font-size:13px;text-align:center;min-height:18px;line-height:1.4}
+  .msg.error{color:#fca5a5}
+  .msg.ok{color:#d8b4fe}
+
+  #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(8px + var(--safe-top)) 14px 8px;
+    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
+    border-bottom:2px solid var(--sb-purple-2);
+    position:sticky;top:0;z-index:30;flex-shrink:0;
+    min-height:56px;
+  }
+  .brand-left{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .brand-badge{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;
+    font-size:15px;flex-shrink:0;box-shadow:0 2px 12px rgba(168,85,247,.32)}
+  .brand img,.brand-left img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0}
+  .brand-center{flex:1;text-align:center;min-width:0;padding:0 4px}
+  .brand-name{font-weight:900;font-size:15px;letter-spacing:.3px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;color:#fff;display:block}
+  .user-info{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .user-chip{display:flex;align-items:center;gap:6px;background:var(--panel-2);
+    border:1px solid var(--border-2);border-radius:10px;padding:4px 8px;transition:.15s}
+  .user-chip:active{background:var(--panel-3)}
+  .avatar{width:24px;height:24px;border-radius:6px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
+    font-weight:900;color:#140f00;font-size:11px;flex-shrink:0}
+  .user-meta{display:flex;flex-direction:column;min-width:0;line-height:1.15;text-align:left}
+  .user-meta .uname{font-weight:700;font-size:10px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:60px}
+  .balance-pill{background:rgba(168,85,247,.15);border:1px solid rgba(192,132,252,.3);
+    padding:4px 8px;border-radius:8px;display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .balance-pill span{font-weight:900;font-size:13px;color:var(--purple-bright);white-space:nowrap}
+  .balance-pill .sym{font-size:10px;color:var(--gold)}
+  .logout-top-btn{display:inline-flex;align-items:center;justify-content:center;
+    padding:7px 8px;border-radius:9px;
+    background:rgba(255,255,255,.06);border:1px solid var(--border-2);color:var(--muted);
+    font-size:14px;flex-shrink:0;transition:.15s}
+  .logout-top-btn:hover{color:#fff;border-color:var(--sb-accent);background:rgba(168,85,247,.14)}
+
+  main.content{width:100%;max-width:760px;margin:0 auto;flex:1;min-width:0;
+    padding:14px 12px calc(22px + var(--safe-bottom));overflow-x:hidden}
+
+  .seg-tabs{display:flex;gap:4px;margin-bottom:10px;background:var(--panel-2);
+    padding:4px;border-radius:10px;border:1px solid var(--border);overflow-x:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .seg-tabs::-webkit-scrollbar{display:none}
+  .seg-tab{flex:1;min-width:max-content;padding:9px 12px;border-radius:7px;
+    color:var(--muted);font-weight:800;font-size:12px;white-space:nowrap;transition:.18s}
+  .seg-tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.25)}
+  .tab-panel{animation:fadeIn .18s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+  .card + .card{margin-top:10px}
+  .card h3{margin:0 0 10px;font-size:12px;color:var(--muted);font-weight:900;
+    text-transform:uppercase;letter-spacing:.7px;display:flex;justify-content:space-between;align-items:center}
+
+  .balance-hero{
+    background:linear-gradient(125deg,rgba(91,33,182,.55),rgba(21,16,40,.96) 62%),var(--panel);
+    border:1px solid rgba(168,85,247,.4);border-radius:var(--radius-lg);
+    padding:16px;position:relative;overflow:hidden}
+  .balance-hero::before{content:"";position:absolute;top:-45px;right:-45px;
+    width:150px;height:150px;border-radius:50%;background:rgba(168,85,247,.16);filter:blur(22px)}
+  .balance-hero .label{font-size:11px;color:var(--purple-bright);font-weight:900;
+    text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+  .balance-hero .amount{font-size:34px;font-weight:900;color:#fff;
+    line-height:1;letter-spacing:-1px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .balance-hero .amount .sym{font-size:15px;color:var(--gold);font-weight:800}
+  .balance-hero .tname{font-size:12px;color:var(--muted);margin-top:5px}
+  .balance-hero .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .balance-hero .actions .btn{padding:10px;font-size:12px}
+
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;
+    border-bottom:1px solid var(--border);font-size:14px;align-items:center;flex-wrap:wrap}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--muted);font-size:13px}
+  .kv .v{font-weight:700;text-align:right;word-break:break-word;min-width:0;
+    display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+
+  .copy-btn-inline{display:inline-flex;align-items:center;justify-content:center;background:var(--panel-3);
+    border:1px solid var(--border-2);color:var(--muted);border-radius:6px;
+    padding:4px 6px;font-size:10px;font-weight:700;transition:.15s;margin-left:6px}
+  .copy-btn-inline:active{background:var(--gold);color:#140f00;border-color:var(--gold)}
+  .copy-btn-inline.copied{background:var(--sb-accent);color:#fff;border-color:var(--sb-accent)}
+
+  .copy-btn-below{display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--panel-3);border:1px solid var(--border-2);color:var(--muted);
+    border-radius:8px;padding:8px 10px;font-size:11px;font-weight:700;
+    transition:.15s;width:100%;margin-top:10px}
+  .copy-btn-below:active{background:var(--gold);color:#140f00;border-color:var(--gold)}
+  .copy-btn-below.copied{background:var(--sb-accent);color:#fff;border-color:var(--sb-accent)}
+
+  .bank-card{background:linear-gradient(135deg,#2e1065,#120d26 58%,#261d08);
+    border:1px solid var(--border-2);border-radius:16px;padding:16px;
+    position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);margin-top:10px}
+  .bank-card::before{content:"";position:absolute;top:-50%;right:-20%;width:200px;height:200px;
+    border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.25),transparent 70%)}
+  .bank-card .chip{width:36px;height:26px;border-radius:6px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));position:relative;margin-bottom:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .bank-card .chip::after{content:"";position:absolute;inset:4px;border:1px solid rgba(0,0,0,.25);border-radius:3px}
+  .bank-card .num{font-size:18px;font-weight:800;letter-spacing:2px;color:#fff;
+    font-family:"SF Mono",Menlo,monospace;margin-bottom:4px;word-break:break-all;line-height:1.3}
+  .bank-card .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  .bank-card .holder{font-size:13px;color:#f3efff;font-weight:700;margin-top:2px;
+    text-transform:none;letter-spacing:0}
+  .bank-card.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:150px;gap:8px;text-align:center}
+  .bank-card.empty .chip{opacity:.3}
+  .bank-card.empty .num{color:var(--muted);font-size:14px;letter-spacing:1px;justify-content:center;margin-bottom:0}
+
+  .card-label{font-size:10px;font-weight:900;color:var(--purple-bright);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+  .card-sublabel{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.35}
+
+  .hist-list{display:flex;flex-direction:column;gap:8px}
+  .hist-item{display:flex;align-items:center;gap:12px;padding:12px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:10px;transition:.15s}
+  .hist-item.clickable{cursor:pointer}
+  .hist-item.clickable:hover{border-color:var(--sb-accent);background:var(--panel-3)}
+  .hist-item.clickable:active{transform:scale(.99)}
+  .hist-item .ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
+    font-size:16px;flex-shrink:0}
+  .hist-item .ico.dep{background:rgba(168,85,247,.18);color:var(--purple-bright)}
+  .hist-item .ico.wit{background:rgba(245,183,39,.15);color:var(--gold)}
+  .hist-item .ico.tra{background:rgba(139,92,246,.16);color:#c4b5fd}
+  .hist-item .body{flex:1;min-width:0}
+  .hist-item .line1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .hist-item .amt{font-weight:800;font-size:14px}
+  .hist-item .date{font-size:11px;color:var(--muted);margin-top:2px;display:flex;justify-content:space-between;align-items:center}
+  .hist-item .ticket-hint{font-size:10px;color:var(--purple-bright);font-weight:700}
+  .hist-item .note{font-size:11px;color:var(--muted-2);margin-top:4px;font-style:italic;word-break:break-word}
+  .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;
+    text-transform:uppercase;letter-spacing:.4px}
+  .pill.pending,.pill.completed{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+  .pill.approved{background:rgba(168,85,247,.2);color:#e9d5ff;border:1px solid rgba(192,132,252,.4)}
+  .pill.rejected{background:rgba(239,68,68,.15);color:#fecaca;border:1px solid rgba(239,68,68,.35)}
+
+  .empty-state{text-align:center;padding:30px 20px;color:var(--muted)}
+  .empty-state .ico{font-size:40px;opacity:.45;margin-bottom:10px}
+  .empty-state p{font-size:13px;margin:0}
+
+  .ref-item{display:flex;align-items:center;gap:10px;padding:10px 12px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:10px}
+  .ref-item .av{width:32px;height:32px;border-radius:8px;
+    background:linear-gradient(135deg,#2e1065,#0c0918);display:grid;place-items:center;
+    font-weight:800;color:var(--gold);font-size:12px;flex-shrink:0}
+  .ref-item .nm{font-weight:700;font-size:13px;flex:1;min-width:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .ref-item .dt{font-size:11px;color:var(--muted)}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.76);display:flex;
+    align-items:center;justify-content:center;z-index:60;
+    padding:16px calc(16px + env(safe-area-inset-right,0px)) 16px calc(16px + env(safe-area-inset-left,0px));
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fadeIn .18s ease}
+
+  #modal-recharge.modal-backdrop{background:var(--panel);padding:0;backdrop-filter:none}
+  #modal-recharge .modal{width:100%;max-width:100%;background:var(--panel);
+    border:none;border-radius:0;
+    padding:calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+    height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow-y:auto;
+    animation:slideUp .25s ease;box-shadow:var(--shadow);
+    display:flex;flex-direction:column}
+  #modal-recharge .modal-head{position:sticky;top:0;background:var(--panel);
+    padding:4px 0 10px;z-index:2;border-bottom:1px solid var(--border);margin-bottom:12px}
+
+  .modal{width:100%;max-width:480px;background:var(--panel);
+    border:1px solid var(--border-2);border-radius:16px;
+    padding:16px;max-height:84vh;max-height:84dvh;overflow-y:auto;
+    animation:popIn .2s ease;box-shadow:var(--shadow)}
+  @keyframes popIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+  .modal-head{display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:12px;position:sticky;top:-16px;background:var(--panel);
+    padding:4px 0 10px;z-index:2;border-bottom:1px solid var(--border)}
+  .modal-head h3{margin:0;font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .modal-close{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:var(--panel-2);border:1px solid var(--border);font-size:18px;color:var(--muted);flex-shrink:0}
+  .back-btn{display:flex;align-items:center;gap:4px;color:var(--gold);font-weight:700;font-size:13px;margin-bottom:12px}
+
+  .rules-accordion{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden}
+  .rules-accordion summary{padding:12px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .rules-accordion summary::-webkit-details-marker{display:none}
+  .rules-accordion summary::after{content:"▼";font-size:10px;transition:.2s}
+  .rules-accordion[open] summary::after{transform:rotate(180deg)}
+  .rules-content{padding:0 12px 12px;font-size:12px;color:var(--muted);line-height:1.5;border-top:1px solid var(--border)}
+
+  .info-box{background:rgba(168,85,247,.1);border:1px solid rgba(192,132,252,.35);
+    color:#e9d5ff;border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:12px;line-height:1.5}
+
+  .pay-destination{background:var(--panel-2);border:1px solid var(--border-2);
+    border-radius:10px;padding:12px;margin-bottom:10px}
+  .pay-destination .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.7px;font-weight:700;margin-bottom:4px}
+  .pay-destination .val-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+  .pay-destination .val{font-size:15px;font-weight:800;font-family:"SF Mono",Menlo,monospace;
+    word-break:break-all;color:#f3efff;flex:1}
+
+  .method-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .method-card{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:13px 14px;border:1px solid var(--border);border-radius:10px;
+    background:var(--panel-2);cursor:pointer;transition:.15s}
+  .method-card:active{background:var(--panel-3);transform:scale(.98)}
+  .method-card .info{flex:1;min-width:0}
+  .method-card .name{font-weight:800;font-size:15px;margin-bottom:2px}
+  .method-card .limits{font-size:11px;color:var(--muted)}
+  .method-card .rate{font-size:13px;font-weight:800;color:var(--gold);
+    padding:6px 12px;background:rgba(245,183,39,.12);border-radius:8px;flex-shrink:0}
+  .method-card .arrow{color:var(--muted);font-size:18px;margin-left:6px}
+
+  .calc-box{background:rgba(168,85,247,.09);border:1px dashed rgba(192,132,252,.4);
+    border-radius:10px;padding:14px;margin-bottom:12px}
+  .calc-box .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--muted)}
+  .calc-box .row:last-child{margin-bottom:0;padding-top:8px;border-top:1px solid rgba(192,132,252,.25);font-weight:800;font-size:15px;color:var(--purple-bright)}
+  .calc-box .row .val{font-family:"SF Mono",Menlo,monospace}
+
+  .ticket-container{background:#0f0b1d;color:#f3efff;border-radius:8px;padding:12px 14px;margin-top:10px;margin-bottom:10px;position:relative;font-family:"Courier New",Courier,monospace;box-shadow:inset 0 0 10px rgba(0,0,0,0.5), 0 4px 15px rgba(0,0,0,0.4);border:1px solid #3b2c66}
+  .ticket-container::before,.ticket-container::after{content:"";position:absolute;left:0;right:0;height:10px;background-size:20px 10px;background-repeat:repeat-x}
+  .ticket-container::before{top:-10px;background-image:radial-gradient(circle at 10px 0, transparent 10px, #0f0b1d 11px)}
+  .ticket-container::after{bottom:-10px;background-image:radial-gradient(circle at 10px 10px, transparent 10px, #0f0b1d 11px)}
+  .ticket-head{text-align:center;margin-bottom:8px;border-bottom:2px dashed #3b2c66;padding-bottom:8px}
+  .ticket-head h4{margin:0;font-size:16px;text-transform:uppercase;letter-spacing:2px;color:var(--green);font-weight:900}
+  .ticket-head p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+  .ticket-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;line-height:1.3;gap:8px}
+  .ticket-row span:first-child{font-weight:bold;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.5px;flex-shrink:0}
+  .ticket-row .ticket-val{text-align:right;font-weight:bold;color:#fff;font-size:13px;word-break:break-all;width:65%}
+  .ticket-divider{border-top:1px dashed #3b2c66;margin:6px 0}
+  .ticket-foot{text-align:center;font-size:10px;color:var(--muted);line-height:1.3;margin-top:8px;padding-top:8px;border-top:1px dashed #3b2c66}
+  .ticket-foot strong{color:var(--gold);display:block;margin-bottom:4px;font-size:11px}
+
+  .toast-container{position:fixed;bottom:calc(16px + var(--safe-bottom));left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;width:calc(100% - 32px);max-width:360px;pointer-events:none}
+  .toast{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:12px 16px;box-shadow:var(--shadow);font-size:13px;font-weight:600;animation:toastIn .25s ease;pointer-events:auto;display:flex;align-items:center;gap:10px}
+  .toast.ok{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+  .toast.error{border-color:rgba(239,68,68,.5);color:#fca5a5}
+  @keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+  @media(min-width:820px){
+    .topbar{padding:10px 24px}
+    .brand-name{font-size:16px}
+    .user-meta .uname{max-width:none}
+    main.content{padding:18px 20px}
+  }
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="dot"></span><span id="brand-auth-name">CryptoFinca Casino</span></div>
+    <h1 class="auth-title">Bienvenido</h1>
+    <p class="auth-sub">Ingresa o crea tu cuenta para jugar</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Entrar</button>
+      <button class="tab" data-tab="register">Registrarme</button>
+    </div>
+
+    <form id="form-login">
+      <div class="field"><label>Usuario</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+      <div class="forgot-link-wrap">
+        <button type="button" class="forgot-link" id="btn-open-forgot">¿Olvidaste tu contraseña?</button>
+      </div>
+      <div class="msg" id="msg-login"></div>
+    </form>
+
+    <form id="form-register" class="hidden">
+      <div class="field"><label>Usuario (≥3 caracteres)</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña (≥6 caracteres)</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Repetir contraseña</label>
+        <div class="pw-wrap">
+          <input name="password2" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field"><label>Teléfono (obligatorio)</label><input name="phone" type="tel" placeholder="+53 5XXXXXXX" required /></div>
+      <div class="field">
+        <label>Palabra secreta de recuperación (obligatoria)</label>
+        <div class="pw-wrap">
+          <input name="recovery_secret" type="password" minlength="4" placeholder="Ej: nombre de tu primera mascota" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+        <div class="field-hint">🔐 Guárdala bien. Se usará para restablecer tu contraseña si la olvidas.</div>
+      </div>
+      <div class="field"><label>Tarjeta para retiros (opcional, 12-19 dígitos)</label><input name="card_number" type="text" inputmode="numeric" placeholder="Opcional" /></div>
+      <div class="field-hint" style="margin-bottom:12px;">Esta es tu tarjeta para <b>retirar</b>. La tarjeta para <b>transferencias</b> se generará automáticamente y no podrá cambiarse.</div>
+      <div class="field"><label>Código de referido (opcional)</label><input name="referral_code" placeholder="Ej: ABC12345" /></div>
+      <button class="btn" type="submit">Crear cuenta</button>
+      <div class="msg" id="msg-register"></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modal-forgot">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="forgot-title">🔐 Recuperar contraseña</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+
+    <form id="form-forgot-verify">
+      <div class="info-box">Ingresa tu usuario y la <b>palabra secreta</b> que configuraste al crear tu cuenta.</div>
+      <div class="field">
+        <label>Usuario</label>
+        <input id="forgot-username" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label>Palabra secreta de seguridad</label>
+        <div class="pw-wrap">
+          <input id="forgot-secret" type="password" minlength="4" placeholder="Tu palabra secreta" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn btn-purple" type="submit" id="btn-verify-secret">Verificar palabra secreta</button>
+      <div class="msg" id="msg-forgot-1"></div>
+    </form>
+
+    <form id="form-forgot-reset" class="hidden">
+      <div class="info-box" style="border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.1);color:#bbf7d0;">
+        ✓ Identidad verificada para <b id="forgot-verified-user">—</b>. Escribe tu nueva contraseña.
+      </div>
+      <div class="field">
+        <label>Nueva contraseña (≥6 caracteres)</label>
+        <div class="pw-wrap">
+          <input id="forgot-new-pw1" type="password" autocomplete="new-password" minlength="6" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Repetir nueva contraseña</label>
+        <div class="pw-wrap">
+          <input id="forgot-new-pw2" type="password" autocomplete="new-password" minlength="6" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn" type="submit" id="btn-reset-pw">Guardar nueva contraseña</button>
+      <div class="msg" id="msg-forgot-2"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand-left">
+      <img id="brand-logo" class="hidden" alt="" />
+      <span id="brand-badge" class="brand-badge">C</span>
+    </div>
+    <div class="brand-center">
+      <span id="brand-name" class="brand-name">CryptoFinca</span>
+    </div>
+    <div class="user-info">
+      <button class="user-chip" id="btn-user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta"><span class="uname" id="top-username">—</span></div>
+      </button>
+      <div class="balance-pill">
+        <span id="top-balance">0</span>
+        <span class="sym" id="top-sym">Rc</span>
+      </div>
+      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section id="section-usuario">
+      <div class="seg-tabs" id="user-tabs">
+        <button class="seg-tab active" data-utab="resumen">Mi Tarjeta</button>
+        <button class="seg-tab" data-utab="transferir">Transferir</button>
+        <button class="seg-tab" data-utab="referidos">Referidos</button>
+      </div>
+
+      <div class="tab-panel" id="utab-resumen">
+        <div class="balance-hero">
+          <div class="label">Saldo disponible</div>
+          <div class="amount"><span id="user-balance">0</span><span class="sym" id="user-sym">Rc</span></div>
+          <div class="tname" id="user-token-name">—</div>
+          <div class="actions">
+            <button class="btn btn-purple" id="btn-recharge">Recargar</button>
+            <button class="btn btn-secondary" id="btn-withdraw">Retirar</button>
+            <button class="btn btn-secondary" id="btn-historial">Historial</button>
+          </div>
+        </div>
+
+        <div id="tarjeta-screen">
+          <div id="bank-card-container"></div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-secondary btn-sm" id="btn-card" style="width:100%">✏️ Actualizar tarjeta de retiro</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="historial-section" style="margin-top:12px">
+          <h3>
+            <span>Historial de Recargas y Retiros</span>
+            <button type="button" class="copy-btn-inline" id="btn-back-card">← Mi Tarjeta</button>
+          </h3>
+          <div class="seg-tabs" id="hist-tabs" style="margin-bottom:10px">
+            <button class="seg-tab active" data-hist="all">Todo</button>
+            <button class="seg-tab" data-hist="deposit">Recargas</button>
+            <button class="seg-tab" data-hist="withdraw">Retiros</button>
+          </div>
+          <div id="hist-list" class="hist-list"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel hidden" id="utab-transferir">
+        <div class="card">
+          <h3>Mi tarjeta de transferencia</h3>
+          <div id="transfer-card-container"></div>
+          <div class="card-sublabel">🔒 Esta tarjeta es única y no puede cambiarse. Compártela para recibir transferencias.</div>
+        </div>
+
+        <div class="card">
+          <h3>Transferencia P2P</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Envía saldo a otro usuario usando su <b>tarjeta de transferencia</b>.</p>
+          <div class="field"><label>Tarjeta de transferencia del destinatario</label><input id="transfer-card" type="text" inputmode="numeric" placeholder="12-19 dígitos" /></div>
+          <div class="field"><label id="transfer-amount-label">Cantidad a enviar</label><input id="transfer-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" /></div>
+          <div class="info-box" id="transfer-limits"></div>
+          <button class="btn" id="btn-do-transfer">Enviar Transferencia</button>
+          <div class="msg" id="msg-transfer"></div>
+        </div>
+
+        <div class="card">
+          <h3>Historial de Transferencias</h3>
+          <div id="trans-history-list" class="hist-list"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel hidden" id="utab-referidos">
+        <div class="card">
+          <h3>Resumen de referidos</h3>
+          <div class="kv"><span class="k">Invitados</span><span class="v" id="u-refcount">0</span></div>
+          <div class="kv"><span class="k">Ganancias acumuladas</span><span class="v" id="u-refearn" style="color:var(--purple-bright)">0 Rc</span></div>
+          <div class="kv"><span class="k">Tu código</span><span class="v" id="u-refcode-2" style="font-family:monospace;color:var(--gold)">—</span></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-secondary btn-sm" id="btn-copy-ref-2" style="flex:1">📋 Copiar</button>
+            <button class="btn btn-purple btn-sm" id="btn-claim-ref" style="flex:1">💸 Reclamar</button>
+          </div>
+          <div class="msg" id="msg-claim" style="font-size:12px"></div>
+        </div>
+        <div class="card">
+          <h3>Lista de referidos</h3>
+          <div id="ref-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="modal-recharge">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="recharge-title">💰 Recargar</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+    <div id="recharge-step-1"><div class="method-list" id="recharge-methods-list"></div></div>
+    <div id="recharge-step-2" class="hidden">
+      <button class="back-btn" id="btn-recharge-back">← Volver a métodos</button>
+      <details class="rules-accordion" id="recharge-rules-accordion">
+        <summary>📜 Reglas de recarga</summary>
+        <div class="rules-content" id="recharge-rules-content"></div>
+      </details>
+      <div id="recharge-dest"></div>
+      <div class="info-box" id="recharge-limits-notice" style="margin-bottom: 15px; font-weight: bold; font-size: 13px;">Cargando límites...</div>
+
+      <div class="field" id="recharge-amount-field" style="margin-top: 15px;">
+        <label id="recharge-amount-label">Monto a recargar</label>
+        <input id="recharge-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" />
+      </div>
+
+      <div class="field hidden" id="recharge-phone-field" style="margin-top: 15px;">
+        <label>Teléfono desde el que se realiza la recarga</label>
+        <input id="recharge-phone" type="tel" placeholder="+53 5XXXXXXX" />
+      </div>
+
+      <div class="field" id="recharge-proof-field" style="margin-top: 15px;">
+        <label>Comprobante (Pega el mensaje de Banco o EnZona)</label>
+        <textarea id="recharge-proof-text" rows="4" placeholder="Pega aquí el mensaje..." style="margin-bottom: 8px; font-size: 13px; font-family: monospace;"></textarea>
+      </div>
+
+      <button type="button" class="btn btn-green" id="btn-procesar-sms" style="font-size:13px; margin-bottom: 15px;">⚡ Procesar Ticket</button>
+
+      <div class="ticket-container hidden" id="ticket-container">
+        <div class="ticket-head">
+          <h4>Comprobante de Recarga</h4>
+          <p>Verificado automáticamente</p>
+        </div>
+        <div class="ticket-row"><span>Fecha y Hora:</span><span class="ticket-val" id="tk-fecha">--/--/---- --:--</span></div>
+        <div class="ticket-row"><span>Usuario:</span><span class="ticket-val" id="tk-usuario">---</span></div>
+        <div class="ticket-row"><span>ID Usuario:</span><span class="ticket-val" id="tk-userid">---</span></div>
+        <div class="ticket-row"><span>Método de Pago:</span><span class="ticket-val" id="tk-metodo">---</span></div>
+        <div class="ticket-row"><span>Teléfono Origen:</span><span class="ticket-val" id="tk-telefono">---</span></div>
+        <div class="ticket-divider"></div>
+        <div class="ticket-row"><span>Beneficiario:</span><span class="ticket-val" id="tk-beneficiario">---</span></div>
+        <div class="ticket-row"><span>Monto Transferido:</span><span class="ticket-val" id="tk-monto" style="color:var(--gold);font-size:14px;">---</span></div>
+        <div class="ticket-row"><span>Referencia:</span><span class="ticket-val" id="tk-referencia">---</span></div>
+        <div class="ticket-divider"></div>
+        <div class="ticket-row"><span>Tasa de Cambio:</span><span class="ticket-val" id="tk-tasa">×0</span></div>
+        <div class="ticket-row"><span>Comisión:</span><span class="ticket-val" id="tk-comision">0%</span></div>
+        <div class="ticket-row" style="margin-top: 4px;"><span>Total a Recibir:</span><span class="ticket-val" id="tk-total" style="color:var(--green);font-size:15px;">0 Rc</span></div>
+        <div class="ticket-foot">
+          <strong>⚠️ Recibirá su crédito en cuanto se compruebe su veracidad.</strong>
+          Gracias por elegirnos como su casa de apuestas.
+        </div>
+      </div>
+
+      <div class="field hidden" id="recharge-card-field" style="margin-top: 15px;">
+        <label>Tarjeta desde la que recargas</label>
+        <input id="recharge-card" type="text" inputmode="numeric" />
+      </div>
+
+      <div class="calc-box" id="recharge-calc" style="display:none; margin-top:15px;">
+        <div class="row"><span>Monto a pagar:</span><span class="val" id="calc-rc-amount">0</span></div>
+        <div class="row"><span>Tasa de cambio:</span><span class="val" id="calc-rc-rate">×0</span></div>
+        <div class="row"><span>Comisión:</span><span class="val" id="calc-rc-fee">0%</span></div>
+        <div class="row"><span>Recibirás:</span><span class="val" id="calc-rc-total">0 Rc</span></div>
+      </div>
+
+      <button class="btn btn-purple" id="btn-do-recharge" disabled style="margin-top: 10px;">Enviar recarga</button>
+      <div class="msg" id="msg-recharge"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modal-ticket-view">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🧾 Ticket de Recarga</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+    <div class="ticket-container" style="margin-top:14px;">
+      <div class="ticket-head">
+        <h4>Comprobante de Recarga</h4>
+        <p id="v-tk-status">Estado: PENDIENTE</p>
+      </div>
+      <div class="ticket-row"><span>ID Recarga:</span><span class="ticket-val" id="v-tk-depid">#---</span></div>
+      <div class="ticket-row"><span>Fecha y Hora:</span><span class="ticket-val" id="v-tk-fecha">--/--/---- --:--</span></div>
+      <div class="ticket-row"><span>Usuario:</span><span class="ticket-val" id="v-tk-usuario">---</span></div>
+      <div class="ticket-row"><span>ID Usuario:</span><span class="ticket-val" id="v-tk-userid">---</span></div>
+      <div class="ticket-row"><span>Método de Pago:</span><span class="ticket-val" id="v-tk-metodo">---</span></div>
+      <div class="ticket-row"><span>Teléfono Origen:</span><span class="ticket-val" id="v-tk-telefono">---</span></div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-row"><span>Beneficiario:</span><span class="ticket-val" id="v-tk-beneficiario">---</span></div>
+      <div class="ticket-row"><span>Monto Transferido:</span><span class="ticket-val" id="v-tk-monto" style="color:var(--gold);font-size:14px;">---</span></div>
+      <div class="ticket-row"><span>Referencia:</span><span class="ticket-val" id="v-tk-referencia">---</span></div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-row"><span>Tasa de Cambio:</span><span class="ticket-val" id="v-tk-tasa">×0</span></div>
+      <div class="ticket-row"><span>Comisión:</span><span class="ticket-val" id="v-tk-comision">0%</span></div>
+      <div class="ticket-row" style="margin-top: 4px;"><span>Total a Recibir:</span><span class="ticket-val" id="v-tk-total" style="color:var(--green);font-size:15px;">0 Rc</span></div>
+      <div class="ticket-foot">
+        <strong id="v-tk-foot-msg">⚠️ Recibirá su crédito en cuanto se compruebe su veracidad.</strong>
+        Gracias por elegirnos como su casa de apuestas.
+      </div>
+    </div>
+    <button type="button" class="btn btn-secondary" data-close style="margin-top:12px;">Cerrar</button>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modal-withdraw">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="withdraw-title">📤 Retirar</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+    <div id="withdraw-step-1"><div class="method-list" id="withdraw-methods-list"></div></div>
+    <div id="withdraw-step-2" class="hidden">
+      <button class="back-btn" id="btn-withdraw-back">← Volver a métodos</button>
+      <details class="rules-accordion" id="withdraw-rules-accordion">
+        <summary>📜 Reglas de retiro</summary>
+        <div class="rules-content" id="withdraw-rules-content"></div>
+      </details>
+      <div class="field">
+        <label id="withdraw-amount-label">Cantidad a retirar</label>
+        <div style="display:flex;gap:6px">
+          <input id="withdraw-tokens" type="number" min="1" step="1" inputmode="numeric" placeholder="0" style="flex:1" />
+          <button type="button" id="btn-withdraw-min" class="btn btn-secondary btn-sm">MIN</button>
+          <button type="button" id="btn-withdraw-max" class="btn btn-secondary btn-sm">MAX</button>
+        </div>
+        <div id="withdraw-limits-info" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
+      </div>
+      <div class="field" id="withdraw-phone-field"><label>Teléfono al cual verificar su retiro</label><input id="withdraw-phone" type="tel" /></div>
+      <div class="field" id="withdraw-card-field"><label>Tarjeta de retiro</label><input id="withdraw-card" type="text" inputmode="numeric" /></div>
+      <div class="calc-box" id="withdraw-calc" style="display:none">
+        <div class="row"><span>A retirar:</span><span class="val" id="calc-wd-tokens">0 Rc</span></div>
+        <div class="row"><span>Tasa de cambio:</span><span class="val" id="calc-wd-rate">×0</span></div>
+        <div class="row"><span>Comisión:</span><span class="val" id="calc-wd-fee">0%</span></div>
+        <div class="row"><span>Recibirás:</span><span class="val" id="calc-wd-total">0</span></div>
+      </div>
+      <button class="btn" id="btn-do-withdraw">Solicitar retiro</button>
+      <div class="msg" id="msg-withdraw"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modal-card">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>💳 Mi tarjeta de retiro</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+    <div class="info-box">Esta es la tarjeta para <b>retirar tu saldo</b>. Puedes cambiarla cuando quieras. La tarjeta de transferencia es inviolable.</div>
+    <div class="field"><label>Número de tarjeta para retiros (12-19 dígitos)</label><input id="card-number" type="text" inputmode="numeric" /></div>
+    <button class="btn btn-secondary" id="btn-save-card">Guardar tarjeta de retiro</button>
+    <div class="msg" id="msg-card"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+/* ===== SOUND ENGINE ===== */
+const SoundLibrary = (() => {
+  let audioCtx = null;
+  function init() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function osc(freq, type, duration, startTime, gainValue = 0.2, freqEnd = null) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, startTime);
+    if (freqEnd !== null) o.frequency.exponentialRampToValueAtTime(freqEnd, startTime + duration);
+    g.gain.setValueAtTime(gainValue, startTime);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(startTime); o.stop(startTime + duration);
+  }
+  const sounds = {
+    click() { const now = audioCtx.currentTime; osc(1200, "sine", 0.05, now, 0.1, 800); },
+    pop() { const now = audioCtx.currentTime; osc(300, "sine", 0.08, now, 0.15, 600); },
+    success() {
+      const now = audioCtx.currentTime;
+      osc(523.25, "sine", 0.1, now, 0.15);
+      osc(659.25, "sine", 0.1, now + 0.1, 0.15);
+      osc(783.99, "sine", 0.15, now + 0.2, 0.2);
+    }
+  };
+  function play(soundName) {
+    try { init(); const fn = sounds[soundName]; if (fn) fn(); } catch (e) {}
+  }
+  return { play };
+})();
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn || btn.disabled) return;
+  if (btn.classList.contains("modal-close") || btn.classList.contains("pw-toggle")
+      || btn.classList.contains("seg-tab") || btn.classList.contains("tab")) {
+    SoundLibrary.play("click");
+    return;
+  }
+  if (btn.classList.contains("btn-green") || btn.classList.contains("btn-purple") || btn.classList.contains("btn")) {
+    SoundLibrary.play("pop");
+  } else {
+    SoundLibrary.play("click");
+  }
+}, true);
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-busy]");
+  if (!btn) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+}, true);
+
+const CFG = {
+  WORKER_AUTH: "https://registro.crytofinca.workers.dev",
+  WORKER_PAY:  "https://pagos.crytofinca.workers.dev",
+  TURSO_URL:   "https://cryptofinca-cryptofinca.aws-us-east-1.turso.io",
+  TURSO_TOKEN: "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicm8iLCJpYXQiOjE3OTY0NjE3MTYsImlkIjoiMDFhMjMyNjUtMzQwMS03MmRlLTkzNDYtMzJlYzg5OGRiNDY4Iiwia2lkIjoiMnhncDM3WTNOejliRVBuRDhyNVlvaGJ1T1huLVp2YmEyZklGUVJDbGdrMCIsInJpZCI6ImY5MmFjMmIzLTQzNzgtNDZmOS1iNmFkLTc5N2VhMGE1MTA2ZiJ9.RdAmrC-JkC9fuBpdhmHWJSS60B7h7l4EKUAqZxCNK0vGDAKCiUaQ-4R4b7_moMfDeSPmoPtX-yHLlhtaA0sEAg",
+};
+
+const TTL = { STATIC: 24*3600*1000, USER: 5*60*1000, LISTS: 15*60*1000 };
+
+const cache = {
+  get(key, ttl = TTL.USER) {
+    try {
+      const raw = localStorage.getItem("cf_" + key);
+      if (!raw) return null;
+      const { d, t } = JSON.parse(raw);
+      return (Date.now() - t <= ttl) ? d : null;
+    } catch { return null; }
+  },
+  getAny(key) {
+    try { const raw = localStorage.getItem("cf_" + key); return raw ? JSON.parse(raw).d ?? null : null; } catch { return null; }
+  },
+  set(key, d) { try { localStorage.setItem("cf_" + key, JSON.stringify({ d, t: Date.now() })); } catch {} },
+  del(key) { localStorage.removeItem("cf_" + key); },
+  clearSessionData() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("cf_user_") || k.startsWith("cf_hist_") || k.startsWith("cf_trans_") || k.startsWith("cf_refs_") || k.startsWith("cf_last_update_")) localStorage.removeItem(k);
+    });
+  },
+};
+
+const state = {
+  token: localStorage.getItem("cf_token") || "",
+  userId: null, user: null, economy: null, branding: null,
+  depositMethods: [], withdrawMethods: [], history: [], histFilter: "all",
+  selectedDepositMethod: null, selectedWithdrawMethod: null,
+  referidos: [], invoiceOcrData: null,
+  recoveryContext: null,
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const show = el => el?.classList.remove("hidden");
+const hide = el => el?.classList.add("hidden");
+
+async function hashSecretWord(raw) {
+  const normalized = String(raw || "").trim().toLowerCase();
+  const data = new TextEncoder().encode(normalized);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function fmt(n, decimals = 2){
+  const num = Number(n);
+  if(!Number.isFinite(num)) return "0";
+  const sign = num < 0 ? "-" : "";
+  const fixed = Math.abs(num).toFixed(decimals).replace(/(\.\d*?[1-9])0+$/,"$1").replace(/\.0+$/,"");
+  const [intPart, decPart] = fixed.split(".");
+  const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return decPart !== undefined ? `${sign}${groupedInt}.${decPart}` : `${sign}${groupedInt}`;
+}
+function parseNumInput(val){
+  const clean = String(val ?? "").trim().replace(/\s+/g, "").replace(",", ".");
+  return Number(clean);
+}
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg, type="ok"){
+  const c = $("#toast-container"); if (!c) return;
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==="ok"?"✓":"⚠"}</span><span>${esc(msg)}</span>`;
+  c.appendChild(el);
+  setTimeout(()=>{ el.style.opacity="0"; el.style.transform="translateY(10px)"; el.style.transition=".2s"; setTimeout(()=>el.remove(),200); }, 2800);
+}
+
+async function copyText(text, btnEl=null){
+  try{
+    await navigator.clipboard.writeText(String(text));
+    if(btnEl){
+      const orig = btnEl.innerHTML;
+      btnEl.classList.add("copied"); btnEl.innerHTML = "✓ Copiado";
+      setTimeout(()=>{ btnEl.classList.remove("copied"); btnEl.innerHTML = orig; }, 1400);
+    }
+    toast("Copiado", "ok");
+  }catch{ toast("No se pudo copiar", "error"); }
+}
+
+function fmtDate(iso){
+  if(!iso) return "—";
+  try{ return new Date(iso).toLocaleString("es-ES",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); } catch{ return iso; }
+}
+function fmtDateShort(iso){
+  if(!iso) return "—";
+  try{ return new Date(iso).toLocaleDateString("es-ES",{day:"2-digit",month:"short"}); } catch{ return iso; }
+}
+function decodeJwt(token){
+  try{
+    if(!token || typeof token !== "string") return null;
+    const clean = token.trim();
+    if(!clean || clean === "null" || clean === "undefined") return null;
+    const parts = clean.split(".");
+    if(parts.length < 2 || !parts[1]) return null;
+    const base64 = parts[1].replace(/-/g,"+").replace(/_/g,"/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    return JSON.parse(atob(padded));
+  }catch{ return null; }
+}
+function isJwtExpired(token){
+  const p = decodeJwt(token);
+  if(!p) return true;
+  return Boolean(p.exp && Date.now() >= Number(p.exp) * 1000);
+}
+
+async function apiWorker(base, path, { method="POST", body=null, auth=true }={}){
+  const headers = { "Content-Type": "application/json" };
+  if (auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const rawText = await res.text().catch(()=>"");
+  let data = {};
+  try { data = rawText ? JSON.parse(rawText) : {}; } catch { data = { rawText }; }
+  if(!res.ok || data.ok === false) throw new Error(data.error || data.message || `HTTP ${res.status}`);
+  return data;
+}
+
+function toTursoArg(v){
+  if (v === null || v === undefined) return { type: "null" };
+  if (typeof v === "number") {
+    if (!Number.isFinite(v)) return { type: "null" };
+    return Number.isInteger(v) ? { type: "integer", value: String(v) } : { type: "float", value: v };
+  }
+  return { type: "text", value: String(v) };
+}
+
+async function tursoRead(sql, args=[]){
+  const baseUrl = String(CFG.TURSO_URL || "").trim().replace(/^libsql:\/\//i, "https://").replace(/\/+$/, "");
+  const res = await fetch(`${baseUrl}/v2/pipeline`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${CFG.TURSO_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      requests: [
+        { type: "execute", stmt: { sql, args: args.map(a => (a && typeof a === "object" && "type" in a) ? a : toTursoArg(a)) } },
+        { type: "close" },
+      ],
+    }),
+  });
+  const data = await res.json();
+  const exec = data?.results?.[0];
+  if(!exec || exec.type === "error") throw new Error(exec?.error?.message || "Error Turso");
+  const cols = exec.response.result.cols.map(c=>c.name);
+  return exec.response.result.rows.map(row=>{
+    const obj = {};
+    row.forEach((cell,i)=>{ obj[cols[i]] = cell.type==="null" ? null : (cell.type==="integer"||cell.type==="float") ? Number(cell.value) : cell.value; });
+    return obj;
+  });
+}
+
+function isFlagOn(v){ return v === true || v === 1 || String(v) === "1" || String(v).toLowerCase() === "true"; }
+
+function setBalance(newTokens){
+  if(!state.user) return;
+  state.user.tokens = Number(newTokens || 0);
+  cache.set(`user_${state.userId}`, state.user);
+  renderUser();
+}
+
+async function loadStaticConfig(force=false){
+  const cachedBranding = !force && cache.get("branding", TTL.STATIC);
+  const cachedEconomy  = !force && cache.get("economy",  TTL.STATIC);
+  const cachedMethods  = !force && cache.get("methods",  TTL.STATIC);
+  if(cachedBranding && cachedEconomy && cachedMethods){
+    state.branding = cachedBranding;
+    state.economy = cachedEconomy;
+    splitMethods(cachedMethods);
+    applyBranding(); applyEconomy();
+    return;
+  }
+  const results = await Promise.allSettled([
+    tursoRead("SELECT casino_name, logo_url, primary_color, accent_color FROM app_branding WHERE id = 1 LIMIT 1", []),
+    tursoRead("SELECT token_name, token_symbol, deposit_fee_pct, withdraw_fee_rate, referral_claim_days, max_daily_transfers, max_daily_transfer_tokens, transfer_fee_pct, deposit_rules_html, withdraw_rules_html FROM economy_config WHERE id = 1 LIMIT 1", []),
+    tursoRead("SELECT id, kind, code, name, currency_symbol, conversion_rate, min_amount, max_amount, requires_card, requires_phone, requires_proof, is_enabled, payment_account, confirm_phone FROM payment_methods ORDER BY sort_order ASC, id ASC", []),
+  ]);
+  if(results[0].status === "fulfilled"){ state.branding = results[0].value?.[0] || null; cache.set("branding", state.branding); }
+  else state.branding = cache.getAny("branding") || null;
+  if(results[1].status === "fulfilled"){ state.economy = results[1].value?.[0] || null; cache.set("economy", state.economy); }
+  else state.economy = cache.getAny("economy") || null;
+  if(results[2].status === "fulfilled"){
+    const enabled = (results[2].value || []).filter(m => isFlagOn(m.is_enabled));
+    cache.set("methods", enabled); splitMethods(enabled);
+  } else splitMethods(cache.getAny("methods") || []);
+  applyBranding(); applyEconomy();
+}
+
+function applyBranding(){
+  const b = state.branding || {};
+  const name = b.casino_name || "CryptoFinca Casino";
+  document.title = name;
+  if($("#brand-name")) $("#brand-name").textContent = name;
+  if($("#brand-auth-name")) $("#brand-auth-name").textContent = name;
+  if(b.logo_url){ const img = $("#brand-logo"); if(img){ img.src = b.logo_url; show(img); hide($("#brand-badge")); } }
+  if(b.primary_color) document.documentElement.style.setProperty("--gold", b.primary_color);
+  if(b.accent_color) document.documentElement.style.setProperty("--sb-accent", b.accent_color);
+}
+
+function applyEconomy(){
+  const sym = state.economy?.token_symbol || "Rc";
+  if($("#top-sym")) $("#top-sym").textContent = sym;
+  if($("#user-sym")) $("#user-sym").textContent = sym;
+  if($("#user-token-name")) $("#user-token-name").textContent = state.economy?.token_name || "";
+  if($("#transfer-amount-label")) $("#transfer-amount-label").textContent = `Cantidad a enviar (${sym})`;
+  if($("#withdraw-amount-label")) $("#withdraw-amount-label").textContent = `Cantidad a retirar (${sym})`;
+  renderTransferLimits();
+  if(state.user) renderUser();
+}
+
+function splitMethods(all){
+  state.depositMethods = all.filter(m => String(m.kind || "").toLowerCase() === "deposit");
+  state.withdrawMethods = all.filter(m => String(m.kind || "").toLowerCase() === "withdraw");
+}
+
+async function loadUserFromTurso(force=false){
+  const key = `user_${state.userId}`;
+  const c = !force && cache.get(key, TTL.USER);
+  if(c){ state.user = c; renderUser(); return; }
+  try{
+    const rows = await tursoRead("SELECT id, username, phone, tokens, referral_code, referral_count, referral_earnings_tokens, card_number, transfer_card FROM users WHERE id = ? LIMIT 1", [state.userId]);
+    if(rows[0]){ state.user = rows[0]; cache.set(key, state.user); renderUser(); return; }
+  }catch{}
+  const f = cache.getAny(key);
+  if(f){ state.user = f; renderUser(); }
+}
+
+async function loadHistory(force=false){
+  const key = `hist_${state.userId}`;
+  const c = !force && cache.get(key, TTL.LISTS);
+  if(c){ state.history = c; renderHistory(); return; }
+  const [deps, wits] = await Promise.all([
+    tursoRead("SELECT id, amount_cup, phone, method_code, conversion_rate, payment_account, confirm_phone, invoice_ocr, status, admin_note, created_at FROM deposits WHERE user_id = ? ORDER BY id DESC LIMIT 30", [state.userId]).catch(()=>[]),
+    tursoRead("SELECT id, tokens, method_code, status, admin_note, created_at FROM withdraws WHERE user_id = ? ORDER BY id DESC LIMIT 30", [state.userId]).catch(()=>[]),
+  ]);
+  state.history = [...(deps||[]).map(d=>({ type:"deposit", ...d })), ...(wits||[]).map(w=>({ type:"withdraw", ...w }))]
+    .sort((a,b)=>(Date.parse(b.created_at||0)||0)-(Date.parse(a.created_at||0)||0) || ((b.id||0)-(a.id||0)));
+  cache.set(key, state.history); renderHistory();
+}
+
+async function loadTransferHistory(force=false){
+  const key = `trans_${state.userId}`;
+  const c = !force && cache.get(key, TTL.LISTS);
+  if(c){ renderTransferHistory(c); return; }
+  const trans = await tursoRead("SELECT sender_id, receiver_id, amount_tokens, fee_tokens, status, created_at FROM transfers WHERE sender_id = ? OR receiver_id = ? ORDER BY id DESC LIMIT 30", [state.userId, state.userId]).catch(()=>[]);
+  cache.set(key, trans || []); renderTransferHistory(trans || []);
+}
+
+async function loadReferidos(force=false){
+  const key = `refs_${state.userId}`;
+  const c = !force && cache.get(key, TTL.LISTS);
+  if(c){ state.referidos = c; renderReferidos(); return; }
+  try{ state.referidos = await tursoRead("SELECT id AS referred_id, username, created_at FROM users WHERE referred_by = ? ORDER BY id DESC LIMIT 50", [state.userId]); }catch{ state.referidos = []; }
+  cache.set(key, state.referidos); renderReferidos();
+}
+
+function showCardView(){ hide($("#historial-section")); show($("#tarjeta-screen")); }
+function showHistoryView(){ hide($("#tarjeta-screen")); show($("#historial-section")); loadHistory(false); }
+
+function renderUser(){
+  const u = state.user; if(!u) return;
+  const sym = state.economy?.token_symbol || "Rc";
+  if($("#top-username")) $("#top-username").textContent = u.username;
+  if($("#avatar")) $("#avatar").textContent = (u.username||"?").slice(0,1).toUpperCase();
+  if($("#top-balance")) $("#top-balance").textContent = fmt(u.tokens);
+  if($("#user-balance")) $("#user-balance").textContent = fmt(u.tokens);
+  if($("#u-refcode-2")) $("#u-refcode-2").textContent = u.referral_code || "—";
+  if($("#u-refcount")) $("#u-refcount").textContent = fmt(u.referral_count ?? 0, 0);
+  if($("#u-refearn")) $("#u-refearn").textContent = `${fmt(u.referral_earnings_tokens)} ${sym}`;
+  renderBankCard();
+  renderTransferCard();
+}
+
+function renderBankCard(){
+  const c = $("#bank-card-container"); if(!c) return;
+  const u = state.user;
+  const retiroCard = u?.card_number;
+
+  if(!retiroCard){
+    c.innerHTML = `<div class="card-label">💳 Tarjeta de retiro</div>
+      <div class="bank-card empty">
+        <div class="chip"></div>
+        <div class="num">Sin tarjeta de retiro</div>
+        <div style="font-size:12px;color:var(--muted)">Añádela para recibir retiros</div>
+      </div>`;
+    return;
+  }
+  const pretty = String(retiroCard).replace(/(.{4})/g,"$1 ").trim();
+  c.innerHTML = `
+    <div class="card-label">💳 Tarjeta de retiro</div>
+    <div class="bank-card">
+      <div class="chip"></div>
+      <div class="num">${esc(pretty)}</div>
+      <div class="meta">
+        <div><div>Titular</div><div class="holder">${esc(u.username)}</div></div>
+        <div style="text-align:right"><div>Tarjeta</div><div class="holder">**** ${esc(String(retiroCard).slice(-4))}</div></div>
+      </div>
+      <button class="copy-btn-below" data-copy-card>📋 Copiar tarjeta de retiro</button>
+    </div>`;
+  c.querySelector("[data-copy-card]")?.addEventListener("click", e => {
+    e.preventDefault();
+    copyText(retiroCard, e.currentTarget);
+  });
+}
+
+function renderTransferCard(){
+  const c = $("#transfer-card-container"); if(!c) return;
+  const u = state.user;
+  const transferCard = u?.transfer_card;
+
+  if(!transferCard){
+    c.innerHTML = `<div class="bank-card empty">
+      <div class="chip"></div>
+      <div class="num">Generando tarjeta...</div>
+      <div style="font-size:12px;color:var(--muted)">Se generará automáticamente</div>
+    </div>`;
+    return;
+  }
+  const pretty = String(transferCard).replace(/(.{4})/g,"$1 ").trim();
+  c.innerHTML = `
+    <div class="bank-card">
+      <div class="chip"></div>
+      <div class="num">${esc(pretty)}</div>
+      <div class="meta">
+        <div><div>Titular</div><div class="holder">${esc(u.username)}</div></div>
+        <div style="text-align:right"><div>Transferencia</div><div class="holder">**** ${esc(String(transferCard).slice(-4))}</div></div>
+      </div>
+      <button class="copy-btn-below" data-copy-tcard>📋 Copiar tarjeta de transferencia</button>
+    </div>`;
+  c.querySelector("[data-copy-tcard]")?.addEventListener("click", e => {
+    e.preventDefault();
+    copyText(transferCard, e.currentTarget);
+  });
+}
+
+function openDepositTicketModal(dep) {
+  if (!dep) return;
+  let ocr = {};
+  if (dep.invoice_ocr) {
+    try {
+      ocr = typeof dep.invoice_ocr === "string" ? JSON.parse(dep.invoice_ocr) : dep.invoice_ocr;
+    } catch { ocr = {}; }
+  }
+
+  const m = state.depositMethods.find(x => x.code === dep.method_code) || {};
+  const sym = m.currency_symbol || "CUP";
+  const tokenSym = state.economy?.token_symbol || "Rc";
+  const rate = Number(dep.conversion_rate || m.conversion_rate || 1);
+  const fee = Number(state.economy?.deposit_fee_pct || 0);
+  const amountNum = Number(dep.amount_cup || ocr.montoNum || 0);
+  const net = amountNum * rate * (1 - fee);
+
+  const st = String(dep.status || "pending").toLowerCase();
+  const statusMap = {
+    pending: { label: "Estado: PENDIENTE", color: "var(--warn)", foot: "⚠️ Recibirá su crédito en cuanto se compruebe su veracidad." },
+    approved: { label: "Estado: APROBADA", color: "var(--green)", foot: "✅ Recarga acreditada en tu saldo." },
+    rejected: { label: "Estado: RECHAZADA", color: "var(--red)", foot: "❌ Esta solicitud de recarga fue rechazada." }
+  };
+  const stInfo = statusMap[st] || statusMap.pending;
+
+  const stEl = $("#v-tk-status");
+  if (stEl) { stEl.textContent = stInfo.label; stEl.style.color = stInfo.color; }
+
+  if ($("#v-tk-depid")) $("#v-tk-depid").textContent = `#${dep.id}`;
+  if ($("#v-tk-fecha")) $("#v-tk-fecha").textContent = ocr.fecha ? `${ocr.fecha} (${fmtDate(dep.created_at)})` : fmtDate(dep.created_at);
+  if ($("#v-tk-usuario")) $("#v-tk-usuario").textContent = state.user?.username || "---";
+  if ($("#v-tk-userid")) $("#v-tk-userid").textContent = state.user?.id || "---";
+  if ($("#v-tk-metodo")) $("#v-tk-metodo").textContent = m.name || dep.method_code || "---";
+  if ($("#v-tk-telefono")) $("#v-tk-telefono").textContent = dep.phone || "No especificado";
+  if ($("#v-tk-beneficiario")) $("#v-tk-beneficiario").textContent = ocr.beneficiario || dep.payment_account || dep.confirm_phone || "---";
+  if ($("#v-tk-monto")) $("#v-tk-monto").textContent = `${fmt(amountNum)} ${sym}`;
+  if ($("#v-tk-referencia")) $("#v-tk-referencia").textContent = ocr.referencia || `DEP-${dep.id}`;
+  if ($("#v-tk-tasa")) $("#v-tk-tasa").textContent = `×${fmt(rate)}`;
+  if ($("#v-tk-comision")) $("#v-tk-comision").textContent = `${fmt(fee * 100, 1)}%`;
+  if ($("#v-tk-total")) $("#v-tk-total").textContent = `${fmt(net)} ${tokenSym}`;
+  if ($("#v-tk-foot-msg")) $("#v-tk-foot-msg").textContent = stInfo.foot;
+
+  SoundLibrary.play("pop");
+  show($("#modal-ticket-view"));
+}
+
+function renderHistory(){
+  const list = state.history.filter(h => state.histFilter==="all" || h.type === state.histFilter);
+  const cont = $("#hist-list"); if(!cont) return;
+  if(!list.length){ cont.innerHTML = `<div class="empty-state"><div class="ico">📭</div><p>Sin movimientos aún</p></div>`; return; }
+  const sym = state.economy?.token_symbol || "Rc";
+  cont.innerHTML = list.map(h=>{
+    let amt, icon, cls, isDep = h.type === "deposit";
+    if(isDep){
+      const m = state.depositMethods.find(x => x.code === h.method_code) || {};
+      amt = `+${fmt(h.amount_cup)} ${m.currency_symbol || "CUP"}`; icon = "↓"; cls = "dep";
+    }else{
+      amt = `-${fmt(h.tokens)} ${sym}`; icon = "↑"; cls = "wit";
+    }
+    const st = String(h.status||"pending").toLowerCase();
+    return `<div class="hist-item ${isDep ? "clickable" : ""}" ${isDep ? `data-dep-id="${h.id}"` : ""}>
+      <div class="ico ${cls}">${icon}</div>
+      <div class="body">
+        <div class="line1"><span class="amt">${esc(amt)}</span><span class="pill ${st}">${esc(st)}</span></div>
+        <div class="date">
+          <span>${esc(fmtDate(h.created_at))}</span>
+          ${isDep ? `<span class="ticket-hint">🧾 Ver ticket ›</span>` : ""}
+        </div>
+        ${h.admin_note ? `<div class="note">💬 ${esc(h.admin_note)}</div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  $$("[data-dep-id]", cont).forEach(el => {
+    el.onclick = () => {
+      const id = Number(el.dataset.depId);
+      const dep = state.history.find(x => x.type === "deposit" && Number(x.id) === id);
+      if (dep) openDepositTicketModal(dep);
+    };
+  });
+}
+
+function renderTransferHistory(transfers){
+  const cont = $("#trans-history-list"); if(!cont) return;
+  if(!transfers.length){ cont.innerHTML = `<div class="empty-state"><div class="ico">⇄</div><p>Sin transferencias aún</p></div>`; return; }
+  const sym = state.economy?.token_symbol || "Rc";
+  cont.innerHTML = transfers.map(h=>{
+    const isSender = Number(h.sender_id) === Number(state.userId);
+    const amt = isSender ? `-${fmt(h.amount_tokens)} ${sym}` : `+${fmt(h.amount_tokens)} ${sym}`;
+    const nota = isSender ? `Enviado a ID: ${h.receiver_id}` : `Recibido de ID: ${h.sender_id}`;
+    const st = String(h.status||"completed").toLowerCase();
+    return `<div class="hist-item">
+      <div class="ico tra">⇄</div>
+      <div class="body">
+        <div class="line1"><span class="amt">${esc(amt)}</span><span class="pill ${st}">${esc(st)}</span></div>
+        <div class="date">${esc(fmtDate(h.created_at))}</div>
+        <div class="note">💬 ${esc(nota)}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderReferidos(){
+  const cont = $("#ref-list"); if(!cont) return;
+  if(!state.referidos.length){ cont.innerHTML = `<div class="empty-state"><div class="ico">👥</div><p>Aún no has invitado a nadie</p></div>`; return; }
+  cont.innerHTML = state.referidos.map(r=>`
+    <div class="ref-item">
+      <div class="av">${esc((r.username || "?").slice(0,1).toUpperCase())}</div>
+      <div class="nm">${esc(r.username || `Usuario ID: ${r.referred_id}`)}</div>
+      <div class="dt">${esc(fmtDateShort(r.created_at))}</div>
+    </div>`).join("");
+}
+
+function renderTransferLimits(){
+  const cfg = state.economy; const sym = cfg?.token_symbol || "Rc";
+  const el = $("#transfer-limits"); if(!el) return;
+  if(!cfg){ el.textContent = "Límites estándar activos."; return; }
+  const fee = Number(cfg.transfer_fee_pct || 0);
+  const feeTxt = fee > 0 ? ` Comisión: <b>${fmt(fee*100, 1)}%</b>.` : "";
+  el.innerHTML = `Límite diario: <b>${fmt(cfg.max_daily_transfers ?? 3, 0)} transferencias</b> y <b>${fmt(cfg.max_daily_transfer_tokens ?? 10000)} ${esc(sym)}</b>.${feeTxt}`;
+}
+
+function switchUserTab(name){
+  $$("#user-tabs .seg-tab").forEach(t=>t.classList.toggle("active", t.dataset.utab===name));
+  $$(".tab-panel").forEach(p=>{ if(p.id.startsWith("utab-")) p.classList.toggle("hidden", p.id !== "utab-"+name); });
+  if(name === "resumen") showCardView();
+  if(name === "transferir") loadTransferHistory(false);
+  if(name === "referidos") loadReferidos(false);
+}
+
+function setAuthTab(tab){
+  $$(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===tab));
+  $("#form-login").classList.toggle("hidden", tab!=="login");
+  $("#form-register").classList.toggle("hidden", tab!=="register");
+}
+
+$$("[data-pw-toggle]").forEach(btn=>{
+  btn.onclick = ()=>{
+    const inp = btn.previousElementSibling;
+    inp.type = inp.type === "password" ? "text" : "password";
+    btn.textContent = inp.type === "password" ? "👁" : "🙈";
+  };
+});
+
+function setBusy(btn, busy){ if(!btn) return; if(busy){ btn.dataset.busy = "1"; btn.disabled = true; } else { delete btn.dataset.busy; btn.disabled = false; } }
+
+async function doLogin(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-login"); msg.textContent = "Entrando…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); setBusy(btn, true);
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/login", { auth:false, body:{ username: fd.get("username"), password: fd.get("password") } });
+    state.token = data.token; localStorage.setItem("cf_token", data.token); cache.clearSessionData();
+    const payload = decodeJwt(data.token);
+    state.userId = Number(payload?.sub ?? payload?.userId ?? payload?.user_id);
+    if(!Number.isInteger(state.userId)) throw new Error("Token inválido");
+    await bootApp();
+  }catch(err){ msg.textContent = err.message; msg.className = "msg error"; setBusy(btn, false); }
+}
+
+async function doRegister(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-register");
+  if(fd.get("password") !== fd.get("password2")){ msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return; }
+  const rawSecret = String(fd.get("recovery_secret") || "").trim();
+  if(rawSecret.length < 4){ msg.textContent = "La palabra secreta debe tener al menos 4 caracteres"; msg.className = "msg error"; return; }
+
+  msg.textContent = "Creando cuenta…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); setBusy(btn, true);
+  try{
+    const recovery_secret_hash = await hashSecretWord(rawSecret);
+    const card = String(fd.get("card_number") || "").replace(/\D/g,"");
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/register", {
+      auth:false,
+      body:{
+        username: fd.get("username"),
+        password: fd.get("password"),
+        phone: fd.get("phone"),
+        recovery_secret_hash,
+        referral_code: fd.get("referral_code") || null,
+        card_number: card.length >= 12 ? card : null
+      }
+    });
+    state.token = data.token; localStorage.setItem("cf_token", data.token); cache.clearSessionData();
+    state.userId = Number(data.user?.id);
+    await bootApp();
+  }catch(err){ msg.textContent = err.message; msg.className = "msg error"; setBusy(btn, false); }
+}
+
+function openForgotModal() {
+  state.recoveryContext = null;
+  const loginUser = $("#form-login input[name='username']")?.value.trim() || "";
+  if ($("#forgot-username")) $("#forgot-username").value = loginUser;
+  if ($("#forgot-secret")) $("#forgot-secret").value = "";
+  if ($("#forgot-new-pw1")) $("#forgot-new-pw1").value = "";
+  if ($("#forgot-new-pw2")) $("#forgot-new-pw2").value = "";
+  if ($("#msg-forgot-1")) $("#msg-forgot-1").textContent = "";
+  if ($("#msg-forgot-2")) $("#msg-forgot-2").textContent = "";
+  if ($("#forgot-title")) $("#forgot-title").textContent = "🔐 Recuperar contraseña";
+  show($("#form-forgot-verify"));
+  hide($("#form-forgot-reset"));
+  show($("#modal-forgot"));
+}
+
+async function doVerifySecret(e) {
+  e.preventDefault();
+  const username = $("#forgot-username")?.value.trim() || "";
+  const rawSecret = $("#forgot-secret")?.value.trim() || "";
+  const msg = $("#msg-forgot-1");
+  const btn = $("#btn-verify-secret");
+
+  if (!username || rawSecret.length < 4) {
+    msg.textContent = "Completa tu usuario y palabra secreta";
+    msg.className = "msg error";
+    return;
+  }
+
+  msg.textContent = "Verificando…"; msg.className = "msg";
+  setBusy(btn, true);
+  try {
+    const recovery_secret_hash = await hashSecretWord(rawSecret);
+    await apiWorker(CFG.WORKER_AUTH, "/auth/verify-recovery", {
+      auth: false,
+      body: { username, recovery_secret_hash }
+    });
+
+    state.recoveryContext = { username, recovery_secret_hash };
+    if ($("#forgot-verified-user")) $("#forgot-verified-user").textContent = username;
+    if ($("#forgot-title")) $("#forgot-title").textContent = "🔑 Nueva contraseña";
+    hide($("#form-forgot-verify"));
+    show($("#form-forgot-reset"));
+    SoundLibrary.play("success");
+  } catch (err) {
+    msg.textContent = err.message;
+    msg.className = "msg error";
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+async function doResetPassword(e) {
+  e.preventDefault();
+  if (!state.recoveryContext) return;
+  const pw1 = $("#forgot-new-pw1")?.value || "";
+  const pw2 = $("#forgot-new-pw2")?.value || "";
+  const msg = $("#msg-forgot-2");
+  const btn = $("#btn-reset-pw");
+
+  if (pw1.length < 6) {
+    msg.textContent = "La nueva contraseña debe tener al menos 6 caracteres";
+    msg.className = "msg error";
+    return;
+  }
+  if (pw1 !== pw2) {
+    msg.textContent = "Las contraseñas no coinciden";
+    msg.className = "msg error";
+    return;
+  }
+
+  msg.textContent = "Actualizando contraseña…"; msg.className = "msg";
+  setBusy(btn, true);
+  try {
+    await apiWorker(CFG.WORKER_AUTH, "/auth/reset-password", {
+      auth: false,
+      body: {
+        username: state.recoveryContext.username,
+        recovery_secret_hash: state.recoveryContext.recovery_secret_hash,
+        new_password: pw1
+      }
+    });
+
+    SoundLibrary.play("success");
+    toast("Contraseña restablecida con éxito", "ok");
+    if ($("#form-login input[name='username']")) {
+      $("#form-login input[name='username']").value = state.recoveryContext.username;
+    }
+    if ($("#form-login input[name='password']")) {
+      $("#form-login input[name='password']").value = "";
+    }
+    state.recoveryContext = null;
+    hide($("#modal-forgot"));
+  } catch (err) {
+    msg.textContent = err.message;
+    msg.className = "msg error";
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+function logout(){
+  localStorage.removeItem("cf_token"); cache.clearSessionData();
+  state.token = ""; state.userId = null; state.user = null;
+  hide($("#app")); show($("#auth-screen"));
+}
+
+function buildInvoiceFromText(rawText) {
+  let fecha = "", beneficiario = "", monto = "", referencia = "";
+  const textoLimpio = rawText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const esBanco = /transferencia|banco|bandec|enzona|completada|transfer/i.test(textoLimpio);
+  const esRecargaMovil = /usted ha transferido|saldo principal|linea activa|vence/i.test(textoLimpio);
+  if (!esBanco && !esRecargaMovil) return { valido: false, fecha, beneficiario, monto, referencia };
+
+  if (esBanco && !esRecargaMovil) {
+    const dateMatch = rawText.match(/(?:Fecha:?\s*)(\d{1,2}\/\d{1,2}\/\d{2,4})/i) || rawText.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+    if (dateMatch) fecha = dateMatch[1];
+    const beneMatch = rawText.match(/Beneficiario:?\s*([^\n\r]+)/i);
+    if (beneMatch) beneficiario = beneMatch[1].trim().replace(/CUP/gi, "").trim();
+    const montoMatch = rawText.match(/Monto:?\s*([\d.,]+)/i);
+    if (montoMatch) { const num = parseNumInput(montoMatch[1]); if (Number.isFinite(num) && num > 0) monto = fmt(num, 2); }
+    const refMatch = rawText.match(/(?:Nro\.?\s*Transaccion:|Referencia:|Transacción:)\s*([^\n\r]+)/i);
+    if (refMatch) { const cleanRef = refMatch[1].replace(/[^a-zA-Z0-9]/g, "").trim(); if(cleanRef.length >= 6) referencia = cleanRef; }
+    const valido = !!(fecha && beneficiario && monto && referencia);
+    return { valido, fecha, beneficiario, monto, referencia };
+  }
+
+  if (esRecargaMovil) {
+    const montoMatch = rawText.match(/transferido\s*([\d.,]+)\s*CUP/i) || rawText.match(/([\d.,]+)\s*CUP/i);
+    if (montoMatch) { const num = parseNumInput(montoMatch[1]); if (Number.isFinite(num) && num > 0) monto = fmt(num, 2); }
+    const beneMatch = rawText.match(/(?:al\s+n[uú]mero|al\s+numero|numero)\s*(\d+)/i);
+    if (beneMatch) beneficiario = beneMatch[1].trim();
+    const now = new Date();
+    fecha = now.toLocaleDateString("es-ES", {day: "2-digit", month: "2-digit", year: "numeric"});
+    const timestamp = now.getTime().toString().slice(-6);
+    referencia = `MOVIL-${beneficiario}-${timestamp}`;
+    const valido = !!(beneficiario && monto);
+    return { valido, fecha, beneficiario, monto, referencia };
+  }
+
+  return { valido: false, fecha, beneficiario, monto, referencia };
+}
+
+function fillTicketFromData(data) {
+  if ($("#ticket-container")) show($("#ticket-container"));
+  const now = new Date();
+  const horaProcesado = now.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  if ($("#tk-fecha")) $("#tk-fecha").textContent = `${data.fecha || "---"} ${horaProcesado}`;
+  if ($("#tk-usuario")) $("#tk-usuario").textContent = state.user?.username || "---";
+  if ($("#tk-userid")) $("#tk-userid").textContent = state.user?.id || "---";
+  if ($("#tk-metodo")) $("#tk-metodo").textContent = state.selectedDepositMethod?.name || "---";
+  const tel = $("#recharge-phone")?.value.trim() || "";
+  if ($("#tk-telefono")) $("#tk-telefono").textContent = tel || "No especificado";
+  if ($("#tk-beneficiario")) $("#tk-beneficiario").textContent = data.beneficiario || "---";
+  if ($("#tk-monto")) $("#tk-monto").textContent = data.monto ? `${data.monto} CUP` : "---";
+  if ($("#tk-referencia")) $("#tk-referencia").textContent = data.referencia || "---";
+
+  const m = state.selectedDepositMethod;
+  const amountNum = parseNumInput(data.monto);
+  const rate = Number(m?.conversion_rate || 1);
+  const fee = Number(state.economy?.deposit_fee_pct || 0);
+  const net = Number.isFinite(amountNum) && amountNum > 0 ? (amountNum * rate * (1 - fee)) : 0;
+  const sym = state.economy?.token_symbol || "Rc";
+  if ($("#tk-tasa")) $("#tk-tasa").textContent = `×${fmt(rate)}`;
+  if ($("#tk-comision")) $("#tk-comision").textContent = `${fmt(fee * 100, 1)}%`;
+  if ($("#tk-total")) $("#tk-total").textContent = `${fmt(net)} ${sym}`;
+
+  state.invoiceOcrData = { ...data, montoNum: Number.isFinite(amountNum) && amountNum > 0 ? amountNum : 0 };
+  if ($("#recharge-amount")) $("#recharge-amount").value = state.invoiceOcrData.montoNum || "";
+  updateRechargeCalc();
+}
+
+function resetTicket() {
+  hide($("#ticket-container"));
+  ["tk-fecha","tk-usuario","tk-userid","tk-metodo","tk-telefono","tk-beneficiario","tk-monto","tk-referencia"].forEach(id => { if($("#"+id)) $("#"+id).textContent = ""; });
+  if($("#tk-tasa")) $("#tk-tasa").textContent = "×0";
+  if($("#tk-comision")) $("#tk-comision").textContent = "0%";
+  if($("#tk-total")) $("#tk-total").textContent = "0 Rc";
+  if ($("#btn-do-recharge")) $("#btn-do-recharge").disabled = true;
+}
+
+if ($("#btn-procesar-sms")) {
+  $("#btn-procesar-sms").onclick = () => {
+    const text = $("#recharge-proof-text")?.value.trim() || "";
+    if (!text) { toast("Pega el mensaje del banco", "error"); return; }
+    const invoice = buildInvoiceFromText(text);
+    if (!invoice.valido) {
+      toast("Mensaje no válido. Asegúrate de pegar el SMS completo.", "error");
+      hide($("#ticket-container"));
+      if ($("#btn-do-recharge")) $("#btn-do-recharge").disabled = true;
+      return;
+    }
+    state.invoiceOcrData = invoice;
+    fillTicketFromData(invoice);
+    if ($("#btn-do-recharge")) $("#btn-do-recharge").disabled = false;
+    toast("Ticket generado con éxito", "ok");
+  };
+}
+
+async function openRecharge(){
+  if(!state.depositMethods.length){
+    await loadStaticConfig(false);
+    if(!state.depositMethods.length){ toast("Sin métodos de recarga", "error"); return; }
+  }
+  state.selectedDepositMethod = null;
+  state.invoiceOcrData = null;
+  if ($("#recharge-amount")) $("#recharge-amount").value = "";
+  if ($("#recharge-proof-text")) $("#recharge-proof-text").value = "";
+  if ($("#recharge-phone")) $("#recharge-phone").value = state.user?.phone || "";
+  if ($("#recharge-card")) $("#recharge-card").value = "";
+  if ($("#msg-recharge")) $("#msg-recharge").textContent = "";
+  resetTicket();
+  if ($("#recharge-calc")) $("#recharge-calc").style.display = "none";
+
+  const rules = state.economy?.deposit_rules_html;
+  if(rules && $("#recharge-rules-content")){ $("#recharge-rules-content").innerHTML = rules; show($("#recharge-rules-accordion")); } else hide($("#recharge-rules-accordion"));
+
+  if ($("#recharge-methods-list")) {
+    $("#recharge-methods-list").innerHTML = state.depositMethods.map(m=>`
+      <div class="method-card" data-mid="${m.id}">
+        <div class="info"><div class="name">${esc(m.name)}</div><div class="limits">Min ${m.min_amount!=null?fmt(m.min_amount):"0"} · Max ${m.max_amount!=null?fmt(m.max_amount):"∞"} ${esc(m.currency_symbol||"")}</div></div>
+        <div class="rate">×${fmt(m.conversion_rate)}</div><div class="arrow">›</div>
+      </div>`).join("");
+    $$("#recharge-methods-list .method-card").forEach(el=>{
+      el.onclick = ()=>{ state.selectedDepositMethod = state.depositMethods.find(m=>m.id==el.dataset.mid); openRechargeForm(); };
+    });
+  }
+  show($("#recharge-step-1")); hide($("#recharge-step-2"));
+  if ($("#recharge-title")) $("#recharge-title").textContent = "💰 Recargar";
+  show($("#modal-recharge"));
+}
+
+function openRechargeForm(){
+  const m = state.selectedDepositMethod; if(!m) return;
+  hide($("#recharge-step-1")); show($("#recharge-step-2"));
+  if ($("#recharge-title")) $("#recharge-title").textContent = m.name;
+
+  const needsProof = isFlagOn(m.requires_proof);
+  if ($("#recharge-amount-field")) show($("#recharge-amount-field"));
+  if ($("#recharge-amount")) $("#recharge-amount").readOnly = needsProof;
+  if ($("#recharge-amount-label")) $("#recharge-amount-label").textContent = needsProof
+    ? `Monto detectado (${m.currency_symbol || "CUP"})`
+    : `Monto a recargar (${m.currency_symbol || "CUP"})`;
+
+  if ($("#recharge-proof-field")) $("#recharge-proof-field").classList.toggle("hidden", !needsProof);
+  if ($("#btn-procesar-sms")) $("#btn-procesar-sms").classList.toggle("hidden", !needsProof);
+  if ($("#recharge-phone-field")) $("#recharge-phone-field").classList.toggle("hidden", !isFlagOn(m.requires_phone));
+  if ($("#recharge-card-field")) $("#recharge-card-field").classList.toggle("hidden", !isFlagOn(m.requires_card));
+
+  if (!needsProof && $("#btn-do-recharge")) $("#btn-do-recharge").disabled = false;
+
+  const minVal = m.min_amount != null ? Number(m.min_amount) : 0;
+  const maxVal = m.max_amount != null ? Number(m.max_amount) : Infinity;
+  const sym = m.currency_symbol || "CUP";
+  const elLimits = $("#recharge-limits-notice");
+  if (elLimits) {
+    elLimits.innerHTML = `ℹ️ Monto permitido:<br>Mínimo: <b>${fmt(minVal)} ${sym}</b> · Máximo: <b>${Number.isFinite(maxVal) ? fmt(maxVal) : "∞"} ${sym}</b>`;
+  }
+
+  const parts = [];
+  if(m.payment_account) parts.push(`<div class="pay-destination"><div class="lbl">Cuenta / Tarjeta</div><div class="val-row"><div class="val">${esc(m.payment_account)}</div><button type="button" class="copy-btn-inline" data-copy-acc>📋</button></div></div>`);
+  if(m.confirm_phone) parts.push(`<div class="pay-destination"><div class="lbl">Teléfono a confirmar</div><div class="val-row"><div class="val">${esc(m.confirm_phone)}</div><button type="button" class="copy-btn-inline" data-copy-ph>📋</button></div></div>`);
+  if ($("#recharge-dest")) {
+    $("#recharge-dest").innerHTML = parts.join("");
+    $("#recharge-dest").querySelector("[data-copy-acc]")?.addEventListener("click", e=>copyText(m.payment_account, e.currentTarget));
+    $("#recharge-dest").querySelector("[data-copy-ph]")?.addEventListener("click", e=>copyText(m.confirm_phone, e.currentTarget));
+  }
+
+  if ($("#recharge-amount")) $("#recharge-amount").oninput = updateRechargeCalc;
+  updateRechargeCalc();
+}
+
+function updateRechargeCalc(){
+  const amountEl = $("#recharge-amount");
+  const amount = amountEl ? parseNumInput(amountEl.value) : 0;
+  const m = state.selectedDepositMethod;
+  if(!m || !Number.isFinite(amount) || amount <= 0){ if($("#recharge-calc")) $("#recharge-calc").style.display = "none"; return; }
+  if($("#recharge-calc")) $("#recharge-calc").style.display = "block";
+  const rate = Number(m.conversion_rate || 1), fee = Number(state.economy?.deposit_fee_pct || 0);
+  const net = amount * rate * (1 - fee);
+  if($("#calc-rc-amount")) $("#calc-rc-amount").textContent = `${fmt(amount)} ${m.currency_symbol || "CUP"}`;
+  if($("#calc-rc-rate")) $("#calc-rc-rate").textContent = `×${fmt(rate)}`;
+  if($("#calc-rc-fee")) $("#calc-rc-fee").textContent = `${fmt(fee*100, 1)}%`;
+  if($("#calc-rc-total")) $("#calc-rc-total").textContent = `${fmt(net)} ${state.economy?.token_symbol || "Rc"}`;
+}
+
+async function doRecharge(){
+  const m = state.selectedDepositMethod; if(!m) return;
+  const needsProof = isFlagOn(m.requires_proof);
+  const amount = needsProof
+    ? Number(state.invoiceOcrData?.montoNum || 0)
+    : parseNumInput($("#recharge-amount")?.value || 0);
+  const phone = $("#recharge-phone")?.value.trim() || "";
+  const card = $("#recharge-card")?.value.trim() || "";
+  const msg = $("#msg-recharge"); if(msg){ msg.textContent = "Enviando…"; msg.className = "msg"; }
+  const btn = $("#btn-do-recharge"); setBusy(btn, true);
+
+  const minVal = m.min_amount != null ? Number(m.min_amount) : 0;
+  const maxVal = m.max_amount != null ? Number(m.max_amount) : Infinity;
+
+  try{
+    if(!Number.isFinite(amount) || amount <= 0) {
+      throw new Error(needsProof
+        ? "No se ha detectado un monto válido en el ticket. Vuelve a procesar el SMS."
+        : "Ingresa un monto válido mayor que 0."
+      );
+    }
+    if(amount < minVal || amount > maxVal) {
+      throw new Error(`Monto fuera de rango (Mín: ${fmt(minVal)} · Máx: ${Number.isFinite(maxVal) ? fmt(maxVal) : "∞"})`);
+    }
+    if(needsProof && !state.invoiceOcrData) {
+      throw new Error("Debes procesar el ticket del SMS antes de enviar");
+    }
+
+    await apiWorker(CFG.WORKER_PAY, "/deposits", {
+      body:{
+        amount_cup: amount, method_code: m.code, method_id: m.id,
+        phone: isFlagOn(m.requires_phone) ? phone : null,
+        card_number: isFlagOn(m.requires_card) ? card : null,
+        invoice_ocr: needsProof ? state.invoiceOcrData : null,
+      }
+    });
+    if(msg){ msg.textContent = "Recarga enviada."; msg.className = "msg ok"; }
+    toast("Recarga creada", "ok");
+    cache.del(`hist_${state.userId}`);
+    setTimeout(()=>{
+      hide($("#modal-recharge"));
+      if($("#historial-section") && !$("#historial-section").classList.contains("hidden")) loadHistory(true);
+      setBusy(btn, false);
+    }, 700);
+  }catch(err){
+    if(msg){ msg.textContent = err.message; msg.className = "msg error"; }
+    setBusy(btn, false);
+  }
+}
+
+function openWithdraw(){
+  if(!state.withdrawMethods.length){ toast("Sin métodos de retiro", "error"); return; }
+  state.selectedWithdrawMethod = null;
+  if($("#withdraw-tokens")) $("#withdraw-tokens").value = "";
+  if($("#withdraw-phone")) $("#withdraw-phone").value = state.user?.phone || "";
+  if($("#withdraw-card")) $("#withdraw-card").value = state.user?.card_number || "";
+  if($("#msg-withdraw")) $("#msg-withdraw").textContent = "";
+  if($("#withdraw-calc")) $("#withdraw-calc").style.display = "none";
+  const rules = state.economy?.withdraw_rules_html;
+  if(rules && $("#withdraw-rules-content")){ $("#withdraw-rules-content").innerHTML = rules; show($("#withdraw-rules-accordion")); } else hide($("#withdraw-rules-accordion"));
+  if($("#withdraw-methods-list")) {
+    $("#withdraw-methods-list").innerHTML = state.withdrawMethods.map(m=>`
+      <div class="method-card" data-mid="${m.id}">
+        <div class="info"><div class="name">${esc(m.name)}</div><div class="limits">Min ${m.min_amount?fmt(m.min_amount):"0"} · Max ${m.max_amount?fmt(m.max_amount):"∞"} ${esc(m.currency_symbol||"")}</div></div>
+        <div class="rate">×${fmt(m.conversion_rate)}</div><div class="arrow">›</div>
+      </div>`).join("");
+    $$("#withdraw-methods-list .method-card").forEach(el=>{
+      el.onclick = ()=>{ state.selectedWithdrawMethod = state.withdrawMethods.find(m=>m.id==el.dataset.mid); openWithdrawForm(); };
+    });
+  }
+  show($("#withdraw-step-1")); hide($("#withdraw-step-2"));
+  if($("#withdraw-title")) $("#withdraw-title").textContent = "📤 Retirar";
+  show($("#modal-withdraw"));
+}
+
+function openWithdrawForm(){
+  const m = state.selectedWithdrawMethod;
+  hide($("#withdraw-step-1")); show($("#withdraw-step-2"));
+  if($("#withdraw-title")) $("#withdraw-title").textContent = m.name;
+  if($("#withdraw-card-field")) $("#withdraw-card-field").classList.toggle("hidden", !isFlagOn(m.requires_card));
+  if($("#withdraw-phone-field")) $("#withdraw-phone-field").classList.toggle("hidden", !isFlagOn(m.requires_phone));
+
+  const minVal = Number(m.min_amount || 0), maxVal = Number(m.max_amount || 999999999), sym = m.currency_symbol || "CUP", tSym = state.economy?.token_symbol || "Rc", rate = Number(m.conversion_rate || 1);
+  if($("#withdraw-limits-info")) $("#withdraw-limits-info").innerHTML = `Mín: ${fmt(minVal)} ${sym} · Máx: ${fmt(maxVal)} ${sym}<br><strong>Tasa: 1 ${tSym} = ${fmt(rate)} ${sym}</strong>`;
+
+  if($("#btn-withdraw-min")) $("#btn-withdraw-min").onclick = ()=>{
+    const minTok = rate > 0 ? Math.ceil(minVal / rate) : 0;
+    if($("#withdraw-tokens")) $("#withdraw-tokens").value = Math.max(1, minTok);
+    updateWithdrawCalc();
+  };
+  if($("#btn-withdraw-max")) $("#btn-withdraw-max").onclick = ()=>{
+    let maxTok = Number(state.user?.tokens || 0);
+    if(m.max_amount && rate > 0) maxTok = Math.min(maxTok, Math.floor(Number(m.max_amount) / rate));
+    if($("#withdraw-tokens")) $("#withdraw-tokens").value = Math.max(0, Math.floor(maxTok));
+    updateWithdrawCalc();
+  };
+  if($("#withdraw-tokens")) $("#withdraw-tokens").oninput = updateWithdrawCalc;
+  updateWithdrawCalc();
+}
+
+function updateWithdrawCalc(){
+  const tokensEl = $("#withdraw-tokens");
+  const tokens = tokensEl ? parseNumInput(tokensEl.value) : 0;
+  const m = state.selectedWithdrawMethod;
+  if(!m || !Number.isFinite(tokens) || tokens <= 0){ if($("#withdraw-calc")) $("#withdraw-calc").style.display = "none"; return; }
+  if($("#withdraw-calc")) $("#withdraw-calc").style.display = "block";
+  const rate = Number(m.conversion_rate || 1), fee = Number(state.economy?.withdraw_fee_rate || 0);
+  const net = tokens * rate * (1 - fee);
+  if($("#calc-wd-tokens")) $("#calc-wd-tokens").textContent = `${fmt(tokens)} ${state.economy?.token_symbol || "Rc"}`;
+  if($("#calc-wd-rate")) $("#calc-wd-rate").textContent = `×${fmt(rate)}`;
+  if($("#calc-wd-fee")) $("#calc-wd-fee").textContent = `${fmt(fee*100, 1)}%`;
+  if($("#calc-wd-total")) $("#calc-wd-total").textContent = `${fmt(net)} ${m.currency_symbol || "CUP"}`;
+}
+
+async function doWithdraw(){
+  const m = state.selectedWithdrawMethod; if(!m) return;
+  const tokens = Math.floor(parseNumInput($("#withdraw-tokens")?.value || 0));
+  const phone = $("#withdraw-phone")?.value.trim() || "";
+  const card = $("#withdraw-card")?.value.trim() || "";
+  const msg = $("#msg-withdraw"); if(msg){ msg.textContent = "Enviando…"; msg.className = "msg"; }
+  const btn = $("#btn-do-withdraw"); setBusy(btn, true);
+  try{
+    const res = await apiWorker(CFG.WORKER_PAY, "/withdraws", { body:{ tokens, method_code: m.code, method_id: m.id, phone: isFlagOn(m.requires_phone) ? phone : null, card_number: isFlagOn(m.requires_card) ? card : null } });
+    if(res.new_balance !== undefined) setBalance(res.new_balance);
+    if(msg){ msg.textContent = "Retiro solicitado."; msg.className = "msg ok"; }
+    toast("Retiro creado", "ok");
+    cache.del(`hist_${state.userId}`);
+    setTimeout(()=>{ hide($("#modal-withdraw")); if($("#historial-section") && !$("#historial-section").classList.contains("hidden")) loadHistory(true); setBusy(btn, false); }, 700);
+  }catch(err){ if(msg){ msg.textContent = err.message; msg.className = "msg error"; } setBusy(btn, false); }
+}
+
+async function doTransfer(){
+  const card = $("#transfer-card")?.value.trim() || "";
+  const amount = parseNumInput($("#transfer-amount")?.value || 0);
+  const msg = $("#msg-transfer"); if(msg){ msg.textContent = "Enviando…"; msg.className = "msg"; }
+  const btn = $("#btn-do-transfer"); setBusy(btn, true);
+  try{
+    const res = await apiWorker(CFG.WORKER_PAY, "/transfers", { body:{ transfer_card: card, amount_tokens: amount } });
+    if(res.new_balance !== undefined) setBalance(res.new_balance);
+    if(msg){ msg.textContent = res.message; msg.className = "msg ok"; }
+    toast("Transferencia exitosa", "ok");
+    if($("#transfer-card")) $("#transfer-card").value = "";
+    if($("#transfer-amount")) $("#transfer-amount").value = "";
+    cache.del(`trans_${state.userId}`);
+    loadTransferHistory(true);
+  }catch(err){ if(msg){ msg.textContent = err.message; msg.className = "msg error"; } }
+  finally{ setBusy(btn, false); }
+}
+
+async function doClaimReferrals(){
+  const btn = $("#btn-claim-ref"), msg = $("#msg-claim");
+  setBusy(btn, true); if(msg){ msg.textContent = "Procesando…"; msg.className = "msg"; }
+  try{
+    const res = await apiWorker(CFG.WORKER_PAY, "/referidos/claim", {});
+    if(res.new_balance !== undefined) setBalance(res.new_balance);
+    if(state.user){ state.user.referral_earnings_tokens = 0; cache.set(`user_${state.userId}`, state.user); renderUser(); }
+    if(msg){ msg.textContent = res.message; msg.className = "msg ok"; }
+    toast("Reclamo exitoso", "ok");
+  }catch(err){ if(msg){ msg.textContent = err.message; msg.className = "msg error"; } }
+  finally{ setBusy(btn, false); }
+}
+
+function openCard(){
+  if($("#card-number")) $("#card-number").value = state.user?.card_number || "";
+  if($("#msg-card")) $("#msg-card").textContent = "";
+  show($("#modal-card"));
+}
+async function saveCard(){
+  const card = $("#card-number")?.value.trim().replace(/\D/g,"") || "";
+  const msg = $("#msg-card"); if(msg){ msg.textContent = "Guardando…"; msg.className = "msg"; }
+  const btn = $("#btn-save-card"); setBusy(btn, true);
+  try{
+    await apiWorker(CFG.WORKER_AUTH, "/auth/set-card", { body:{ card_number: card } });
+    if(state.user){ state.user.card_number = card; cache.set(`user_${state.userId}`, state.user); renderBankCard(); }
+    if(msg){ msg.textContent = "Tarjeta de retiro guardada"; msg.className = "msg ok"; }
+    toast("Tarjeta de retiro guardada", "ok");
+    setTimeout(()=>{ hide($("#modal-card")); setBusy(btn, false); }, 600);
+  }catch(err){ if(msg){ msg.textContent = err.message; msg.className = "msg error"; } setBusy(btn, false); }
+}
+
+async function bootApp(){
+  hide($("#auth-screen")); show($("#app"));
+
+  const cachedUser = cache.getAny(`user_${state.userId}`);
+  const cachedBranding = cache.getAny("branding");
+  const cachedEconomy = cache.getAny("economy");
+  const cachedMethods = cache.getAny("methods");
+  if(cachedUser){ state.user = cachedUser; renderUser(); }
+  if(cachedBranding){ state.branding = cachedBranding; applyBranding(); }
+  if(cachedEconomy){ state.economy = cachedEconomy; applyEconomy(); }
+  if(cachedMethods){ splitMethods(cachedMethods); }
+  switchUserTab("resumen");
+
+  const lastUpdateKey = `last_update_${state.userId}`;
+  const lastUpdate = Number(localStorage.getItem("cf_" + lastUpdateKey) || 0);
+  const needsRefresh = (Date.now() - lastUpdate > 5 * 60 * 1000);
+  if (needsRefresh) {
+    Promise.all([
+      loadStaticConfig(true).catch(()=>{}),
+      loadUserFromTurso(true).catch(()=>{}),
+    ]).then(() => {
+      localStorage.setItem("cf_" + lastUpdateKey, String(Date.now()));
+    });
+  }
+}
+
+$$(".tab").forEach(t=>t.onclick = ()=>setAuthTab(t.dataset.tab));
+$("#form-login").onsubmit = doLogin;
+$("#form-register").onsubmit = doRegister;
+$("#btn-open-forgot").onclick = openForgotModal;
+$("#form-forgot-verify").onsubmit = doVerifySecret;
+$("#form-forgot-reset").onsubmit = doResetPassword;
+$("#btn-user-chip").onclick = ()=>{ switchUserTab("resumen"); loadUserFromTurso(true).catch(()=>{}); };
+$("#nav-logout").onclick = logout;
+$$("#user-tabs .seg-tab").forEach(t=>t.onclick = ()=>switchUserTab(t.dataset.utab));
+$("#btn-recharge").onclick = openRecharge;
+$("#btn-withdraw").onclick = openWithdraw;
+$("#btn-historial").onclick = showHistoryView;
+$("#btn-back-card").onclick = showCardView;
+$("#btn-card").onclick = openCard;
+$("#btn-do-recharge").onclick = doRecharge;
+$("#btn-do-withdraw").onclick = doWithdraw;
+$("#btn-save-card").onclick = saveCard;
+$("#btn-do-transfer").onclick = doTransfer;
+$("#btn-claim-ref").onclick = doClaimReferrals;
+$("#btn-recharge-back").onclick = ()=>{ show($("#recharge-step-1")); hide($("#recharge-step-2")); if($("#recharge-title")) $("#recharge-title").textContent = "💰 Recargar"; };
+$("#btn-withdraw-back").onclick = ()=>{ show($("#withdraw-step-1")); hide($("#withdraw-step-2")); if($("#withdraw-title")) $("#withdraw-title").textContent = "📤 Retirar"; };
+$("#btn-copy-ref-2").onclick = e=>copyText(state.user?.referral_code, e.currentTarget);
+$$("#hist-tabs .seg-tab").forEach(b=>b.onclick = ()=>{
+  $$("#hist-tabs .seg-tab").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); state.histFilter = b.dataset.hist; renderHistory();
+});
+$$("[data-close]").forEach(btn=>btn.onclick = ()=>btn.closest(".modal-backdrop").classList.add("hidden"));
+$$(".modal-backdrop").forEach(bd=>bd.onclick = e=>{ if(e.target===bd) bd.classList.add("hidden"); });
+
+(async function init(){
+  await loadStaticConfig(false);
+  if(!state.token) return;
+  if(isJwtExpired(state.token)){ logout(); return; }
+  const p = decodeJwt(state.token);
+  state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+  if(Number.isInteger(state.userId)){ await bootApp(); }
+  else{ logout(); }
+})();
+</script>
+</body>
+</html>

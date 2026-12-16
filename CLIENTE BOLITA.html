@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#120a24" />
+<title>CryptoFinca · La Bolita</title>
+<style>
+  :root{
+    --bg:#090711; --bg-2:#0f0b1d; --panel:#151028; --panel-2:#0c0918; --panel-3:#1e1738;
+    --sb-purple:#3b1678; --sb-purple-2:#5b21b6; --sb-accent:#a855f7;
+    --border:#281e47; --border-2:#3b2c66;
+    --text:#f3efff; --muted:#9c8ec2; --muted-2:#6c5e91;
+    --gold:#f5b727; --gold-2:#d99b16; --purple-bright:#c084fc; --green:#22c55e;
+    --red:#ef4444; --blue:#38bdf8; --warn:#f59e0b;
+    --radius:12px; --radius-lg:16px; --shadow:0 10px 30px rgba(0,0,0,.55);
+    --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;min-height:100%;overflow-x:hidden}
+  body{overflow-y:auto;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select{font-family:inherit;font-size:16px}
+  .hidden{display:none !important}
+
+  /* AUTH */
+  #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(900px 420px at 50% -8%,rgba(168,85,247,.2),transparent 62%),
+      radial-gradient(700px 360px at 85% 15%,rgba(245,183,39,.11),transparent 60%),var(--bg)}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--sb-accent),var(--gold))}
+  .auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
+  .auth-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 14px var(--sb-accent)}
+  .auth-logo span{font-weight:900;font-size:14px;letter-spacing:.4px;text-transform:uppercase;color:var(--purple-bright)}
+  .auth-title{text-align:center;font-size:22px;font-weight:900;margin:6px 0 4px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 16px}
+  .tabs{display:flex;gap:4px;margin-bottom:14px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:13px}
+  .tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));color:#fff}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:700}
+  .field-hint{font-size:11px;color:var(--muted-2);margin-top:4px;line-height:1.35}
+  .field input,.field select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);outline:none}
+  .field input:focus,.field select:focus{border-color:var(--sb-accent);background:var(--panel-3)}
+  .pw-wrap{position:relative}.pw-wrap input{padding-right:44px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+    border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:15px}
+  .forgot-link-wrap{text-align:center;margin-top:10px}
+  .forgot-link{font-size:12px;font-weight:700;color:var(--purple-bright);text-decoration:underline;text-underline-offset:3px}
+  .btn{width:100%;padding:11px 12px;border-radius:10px;font-weight:900;font-size:13px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    transition:.15s;border:1px solid rgba(245,183,39,.45)}
+  .btn:active{transform:scale(.98)} .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-secondary{background:var(--panel-3);color:var(--text);border:1px solid var(--border-2)}
+  .btn-purple{background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;border:1px solid rgba(192,132,252,.45)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:1px solid rgba(74,222,128,.45)}
+  .btn-sm{padding:7px 10px;font-size:12px;width:auto;border-radius:8px}
+  .msg{margin-top:6px;font-size:12px;text-align:center;min-height:14px;line-height:1.35}
+  .msg.error{color:#fca5a5} .msg.ok{color:#d8b4fe}
+
+  /* APP */
+  #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(8px + var(--safe-top)) 12px 8px;
+    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
+    border-bottom:2px solid var(--sb-purple-2);position:sticky;top:0;z-index:30;min-height:54px}
+  .brand-left{display:flex;align-items:center;gap:8px}
+  .brand-badge{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;font-size:14px}
+  .brand-name{font-weight:900;font-size:14px;color:#fff;white-space:nowrap}
+  .user-info{display:flex;align-items:center;gap:6px}
+  .user-chip{display:flex;align-items:center;gap:6px;background:var(--panel-2);
+    border:1px solid var(--border-2);border-radius:10px;padding:4px 8px}
+  .avatar{width:22px;height:22px;border-radius:6px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
+    font-weight:900;color:#140f00;font-size:11px}
+  .uname{font-weight:700;font-size:11px;color:var(--muted);max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .balance-pill{background:rgba(168,85,247,.16);border:1px solid rgba(192,132,252,.35);
+    padding:4px 8px;border-radius:8px;display:flex;align-items:center;gap:4px}
+  .balance-pill span{font-weight:900;font-size:12px;color:var(--purple-bright)}
+  .balance-pill .sym{font-size:10px;color:var(--gold)}
+  .logout-top-btn{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.06);
+    border:1px solid var(--border-2);color:var(--muted);font-size:13px}
+
+  main.content{width:100%;max-width:780px;margin:0 auto;flex:1;padding:12px 10px calc(24px + var(--safe-bottom))}
+  .seg-tabs{display:flex;gap:4px;margin-bottom:10px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .seg-tab{flex:1;padding:9px 10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:12px}
+  .seg-tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));color:#fff}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.28);margin-bottom:8px}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+  .note{font-size:11px;color:var(--muted);line-height:1.3}
+
+  /* EVENTOS */
+  .evento-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  .evento-card{
+    position:relative;border-radius:16px;padding:14px;overflow:hidden;isolation:isolate;
+    display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+    border:1px solid color-mix(in srgb, var(--ev-color, #8b5cf6) 45%, var(--border));
+    background:
+      radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--ev-color, #8b5cf6) 32%, transparent) 0%, transparent 60%),
+      radial-gradient(100% 80% at 100% 100%, color-mix(in srgb, var(--ev-color, #8b5cf6) 22%, transparent) 0%, transparent 55%),
+      linear-gradient(180deg, var(--panel-2), var(--panel-2));
+    box-shadow:
+      0 8px 24px color-mix(in srgb, var(--ev-color, #8b5cf6) 22%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--ev-color, #8b5cf6) 12%, transparent);
+    cursor:pointer;
+  }
+  .evento-card::before{
+    content:"";position:absolute;inset:-30%;z-index:-1;
+    background:radial-gradient(closest-side, color-mix(in srgb, var(--ev-color, #8b5cf6) 40%, transparent), transparent 70%);
+    opacity:.55;filter:blur(30px);pointer-events:none
+  }
+  .evento-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .evento-title{font-weight:900;font-size:15px;color:#fff;margin:0;
+    text-shadow:0 1px 8px color-mix(in srgb, var(--ev-color, #8b5cf6) 45%, transparent)}
+  .evento-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .evento-info{font-size:10px;color:#e6d8ff;margin-top:6px;font-style:italic;line-height:1.3;
+    background:color-mix(in srgb, var(--ev-color, #8b5cf6) 14%, transparent);
+    border:1px solid color-mix(in srgb, var(--ev-color, #8b5cf6) 30%, transparent);
+    border-radius:8px;padding:6px 8px}
+  .evento-premios{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+  .premio-box{background:rgba(0,0,0,.25);border:1px solid color-mix(in srgb, var(--ev-color, #8b5cf6) 25%, var(--border));border-radius:9px;padding:6px 4px;backdrop-filter:blur(4px)}
+  .premio-box .k{display:block;font-size:10px;color:var(--muted);font-weight:700}
+  .premio-box .v{display:block;font-size:13px;font-weight:900;color:var(--gold);margin-top:2px}
+
+  .evento-liquidado-badge{
+    position:absolute;top:10px;right:10px;padding:3px 8px;border-radius:999px;
+    background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.35);
+    font-size:10px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;
+  }
+  .evento-card-liquidado{border-color:rgba(34,197,94,.45)}
+  .evento-card-liquidado::before{
+    background:radial-gradient(closest-side, rgba(34,197,94,.4), transparent 70%);
+  }
+
+  /* PISCINA */
+  .piscina-card{
+    position:relative;border-radius:16px;padding:16px;overflow:hidden;isolation:isolate;
+    display:flex;flex-direction:column;gap:12px;
+    border:1px solid color-mix(in srgb, var(--ev-color, #f59e0b) 50%, var(--border));
+    background:
+      radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--ev-color, #f59e0b) 30%, transparent) 0%, transparent 60%),
+      radial-gradient(100% 80% at 100% 100%, color-mix(in srgb, var(--ev-color, #f59e0b) 22%, transparent) 0%, transparent 60%),
+      linear-gradient(180deg, var(--panel-2), var(--panel-2));
+    box-shadow:
+      0 10px 30px color-mix(in srgb, var(--ev-color, #f59e0b) 25%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--ev-color, #f59e0b) 15%, transparent);
+    cursor:pointer;
+  }
+  .piscina-card::before{
+    content:"";position:absolute;inset:-30%;z-index:-1;
+    background:radial-gradient(closest-side, color-mix(in srgb, var(--ev-color, #f59e0b) 42%, transparent), transparent 70%);
+    opacity:.55;filter:blur(30px);pointer-events:none
+  }
+  .piscina-title{font-weight:900;font-size:17px;color:#fff;margin:0;
+    text-shadow:0 0 12px color-mix(in srgb, var(--ev-color, #f59e0b) 55%, transparent)}
+  .piscina-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .piscina-acum-show{text-align:center;padding:6px 0}
+  .piscina-acum-show .label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800}
+  .piscina-acum-show .amount{font-size:26px;font-weight:900;color:var(--gold);
+    text-shadow:0 0 14px rgba(245,183,39,.6),0 0 24px rgba(245,183,39,.3);
+    margin-top:2px;letter-spacing:1px}
+  .piscina-acum-show .amount .sym{font-size:13px;color:var(--muted);margin-left:4px}
+  .piscina-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);gap:8px}
+  .piscina-meta b{color:#fff}
+  .piscina-cta{
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    padding:11px;border-radius:10px;text-align:center;font-weight:900;font-size:13px;
+    border:1px solid rgba(245,183,39,.45);box-shadow:0 6px 20px rgba(245,183,39,.25)
+  }
+  .piscina-cta.cerrada{background:var(--panel-3);color:var(--muted);box-shadow:none;border-color:var(--border-2)}
+
+  /* RESULTADO INMERSIVO */
+  .resultado-fs{
+    position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:60;
+    overflow-y:auto;padding:calc(10px + var(--safe-top)) 10px calc(20px + var(--safe-bottom));
+    background:
+      radial-gradient(800px 500px at 50% 0%, rgba(34,197,94,.12), transparent 60%),
+      radial-gradient(600px 400px at 80% 100%, rgba(168,85,247,.18), transparent 60%),
+      #07040f
+  }
+  .fs-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .fs-top .titulo{font-size:14px;font-weight:900;color:#fff}
+  .fs-top .close{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:800}
+
+  .resultado-hero{
+    background:rgba(21,16,40,.7);border:1px solid var(--border-2);border-radius:16px;
+    padding:16px 14px;margin-bottom:12px;text-align:center;backdrop-filter:blur(8px)
+  }
+  .resultado-hero .label{
+    font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:800
+  }
+  .resultado-hero .titulo-evento{
+    font-size:15px;font-weight:900;color:#fff;margin-top:4px;margin-bottom:10px
+  }
+
+  /* Bolas ganadoras: 3 arriba (Pick3), 4 abajo (Pick4) */
+  .bolas-ganadoras{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    margin:14px 0;
+  }
+  .bolas-fila{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+  }
+  .bolas-fila-3 .bola{ width:60px; height:60px; font-size:26px; }
+  .bolas-fila-4 .bola{ width:52px; height:52px; font-size:22px; }
+  .bola{
+    border-radius:50%;
+    display:grid; place-items:center;
+    font-weight:900; font-family:"Courier New",monospace;
+    color:var(--bola-text, #fff);
+    background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.55), transparent 45%),
+               radial-gradient(circle at 70% 80%, rgba(0,0,0,.25), transparent 55%),
+               var(--ev-color, #8b5cf6);
+    border:2px solid rgba(255,255,255,.25);
+    box-shadow:
+      0 8px 20px color-mix(in srgb, var(--ev-color, #8b5cf6) 55%, transparent),
+      inset -6px -6px 14px rgba(0,0,0,.35),
+      inset 6px 6px 14px rgba(255,255,255,.18);
+    text-shadow:0 2px 3px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .bola::after{
+    content:"";position:absolute;top:8px;left:12px;width:12px;height:8px;border-radius:50%;
+    background:rgba(255,255,255,.55);filter:blur(3px);pointer-events:none
+  }
+  .bolas-etiqueta{
+    font-size:10px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--muted); font-weight:800; margin-bottom:6px; text-align:center;
+  }
+
+  .sub-resultados{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;
+  }
+  .sub-card{
+    background:rgba(0,0,0,.3);border-radius:10px;padding:10px;
+    border:1px solid color-mix(in srgb, var(--ev-color, #8b5cf6) 25%, var(--border));
+  }
+  .sub-card .k{
+    font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:800;display:block;margin-bottom:4px
+  }
+  .sub-card .v{
+    font-size:18px;font-weight:900;color:#fff;font-family:"Courier New",monospace;letter-spacing:1px
+  }
+  .sub-card .v.parles{font-size:14px;letter-spacing:0}
+
+  .mensaje-liquidado{
+    margin-top:14px;background:linear-gradient(180deg, rgba(34,197,94,.18), rgba(34,197,94,.06));
+    border:1px solid rgba(34,197,94,.4);border-radius:14px;padding:14px;text-align:center
+  }
+  .mensaje-liquidado .titulo-msg{
+    font-size:15px;font-weight:900;color:#86efac;margin-bottom:6px
+  }
+  .mensaje-liquidado .texto-msg{
+    font-size:12px;color:#d1fae5;line-height:1.45
+  }
+
+  /* PISCINA INMERSIVA */
+  .piscina-fs{
+    position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:60;
+    overflow-y:auto;padding:calc(10px + var(--safe-top)) 10px calc(20px + var(--safe-bottom));
+    background:
+      radial-gradient(800px 500px at 50% 0%, rgba(245,183,39,.15), transparent 60%),
+      radial-gradient(600px 400px at 80% 100%, rgba(168,85,247,.2), transparent 60%),
+      #07040f
+  }
+  .cofre-wrap{position:relative;display:flex;justify-content:center;align-items:center;
+    height:180px;margin:8px 0 4px;perspective:600px}
+  .cofre{width:110px;height:100px;position:relative;animation:float 3s ease-in-out infinite;
+    filter:drop-shadow(0 12px 24px rgba(245,183,39,.45))}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .cofre-body{position:absolute;bottom:0;left:0;right:0;height:60px;border-radius:8px;
+    background:linear-gradient(180deg,#6b3e10,#3a1f05);
+    border:2px solid var(--gold);box-shadow:inset 0 0 18px rgba(245,183,39,.4)}
+  .cofre-lid{position:absolute;top:0;left:-2px;right:-2px;height:44px;border-radius:8px 8px 4px 4px;
+    background:linear-gradient(180deg,#8c5518,#4a2708);
+    border:2px solid var(--gold);box-shadow:inset 0 0 12px rgba(245,183,39,.5);
+    transform-origin:bottom center;animation:lidmove 3s ease-in-out infinite}
+  @keyframes lidmove{0%,100%{transform:rotateX(0deg)}50%{transform:rotateX(-14deg)}}
+  .cofre-lock{position:absolute;top:40px;left:50%;transform:translateX(-50%);
+    width:20px;height:22px;border-radius:4px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));
+    box-shadow:0 0 14px rgba(245,183,39,.8)}
+  .cofre-lock::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+    width:12px;height:12px;border:2px solid var(--gold);
+    border-bottom:none;border-radius:6px 6px 0 0}
+  .cofre-spark{position:absolute;width:6px;height:6px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 12px var(--gold);opacity:0;
+    animation:spark 2.4s ease-in-out infinite}
+  .cofre-spark:nth-child(4){top:20%;left:10%;animation-delay:0s}
+  .cofre-spark:nth-child(5){top:10%;right:12%;animation-delay:.5s}
+  .cofre-spark:nth-child(6){bottom:10%;left:8%;animation-delay:1s}
+  .cofre-spark:nth-child(7){bottom:20%;right:10%;animation-delay:1.5s}
+  @keyframes spark{0%,100%{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1.4)}}
+
+  .acum-gigante{text-align:center;margin:4px 0 10px}
+  .acum-gigante .label{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:800}
+  .acum-gigante .monto{font-size:44px;font-weight:900;line-height:1.05;
+    background:linear-gradient(180deg,#ffe27a,#f5b727,#d99b16);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px rgba(245,183,39,.4);
+    font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .acum-gigante .monto .sym{font-size:16px;color:var(--muted);margin-left:6px;font-weight:800;
+    -webkit-text-fill-color:var(--muted)}
+
+  .panel-compra{background:rgba(21,16,40,.85);border:1px solid var(--border-2);border-radius:14px;
+    padding:14px;backdrop-filter:blur(10px)}
+  .panel-compra .fila{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .panel-compra .fila b{color:#fff}
+  .cant-control{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin:10px 0}
+  .cant-btn{width:44px;height:44px;border-radius:12px;background:var(--panel-3);border:1px solid var(--border-2);
+    color:#fff;font-size:22px;font-weight:900;display:grid;place-items:center}
+  .cant-input{width:100%;height:44px;text-align:center;font-size:20px;font-weight:900;
+    border-radius:12px;border:1px solid var(--border-2);background:var(--panel);color:var(--gold)}
+  .panel-compra .total{display:flex;justify-content:space-between;font-size:14px;font-weight:900;margin:10px 0;color:#fff}
+  .panel-compra .total .v{color:var(--gold)}
+  .btn-comprar{width:100%;padding:14px;border-radius:12px;font-weight:900;font-size:15px;
+    background:linear-gradient(180deg,#ffe27a,#f5b727,#d99b16);color:#140f00;
+    border:1px solid rgba(245,183,39,.5);box-shadow:0 6px 24px rgba(245,183,39,.4);letter-spacing:.5px}
+  .btn-comprar:disabled{opacity:.5;box-shadow:none}
+
+  .tus-tickets-recientes{margin-top:14px;background:rgba(21,16,40,.7);border:1px solid var(--border);
+    border-radius:12px;padding:10px}
+  .tus-tickets-recientes .titulo{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800;margin-bottom:8px}
+  .chips-tickets{display:flex;flex-wrap:wrap;gap:6px}
+  .chip-ticket{background:var(--panel-2);border:1px solid var(--border-2);border-radius:8px;
+    padding:6px 10px;font-family:"Courier New",monospace;font-weight:900;font-size:14px;
+    color:var(--gold);letter-spacing:1px}
+
+  /* JUEGO EVENTO */
+  .play-fullscreen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;
+    background:var(--bg);z-index:55;overflow-y:auto;
+    padding:calc(8px + var(--safe-top)) 8px calc(14px + var(--safe-bottom))}
+  .play-top{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:7px 10px;margin-bottom:6px}
+  .play-top-title{font-size:14px;font-weight:900;color:#fff;margin:0}
+  .play-top-sub{font-size:10px;color:var(--muted)}
+  .btn-close-fs{padding:5px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border-2);color:#fff;font-size:12px;font-weight:800}
+  .compact-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px}
+  .c-pill{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:5px 6px;text-align:center;line-height:1.15}
+  .c-pill .k{font-size:9px;color:var(--muted);font-weight:700;display:block}
+  .c-pill .v{font-size:12px;font-weight:900;color:var(--gold)}
+  .lim-compact{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);color:#fde68a;
+    border-radius:8px;padding:5px 8px;font-size:10px;margin-bottom:6px;line-height:1.3}
+  .extras-compact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .extras-compact .btn{padding:7px 8px;font-size:12px;border-radius:8px}
+  .boards-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;scrollbar-width:none;margin-bottom:6px}
+  .boards-carousel::-webkit-scrollbar{display:none}
+  .board-slide{min-width:100%;scroll-snap-align:start;background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:8px}
+  .board-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .board-name{font-size:12px;font-weight:900;color:var(--purple-bright);text-transform:uppercase;letter-spacing:.4px}
+  .board-hint{font-size:10px;color:var(--muted)}
+  .board-100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  @media(max-width:640px){.board-100{grid-template-columns:repeat(5,1fr);gap:4px}}
+  .tile{background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:6px 3px;text-align:center;cursor:pointer;line-height:1.15}
+  .tile.selected{outline:2px solid var(--gold);border-color:var(--gold);background:rgba(245,183,39,.16)}
+  .tile.full{border-color:rgba(239,68,68,.85);background:rgba(239,68,68,.15);opacity:.72}
+  .tile.limitado{border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.08)}
+  .tile .num{font-weight:900;font-size:15px;display:block;color:#fff;letter-spacing:.5px}
+  .tile .amt{font-size:10px;color:var(--muted);display:block;margin-top:2px;font-weight:600}
+  .picked-box{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:8px}
+  .picked-list{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto;margin-top:6px}
+  .picked-row{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:5px 8px}
+  .picked-num{font-weight:900;font-size:13px;color:var(--gold);min-width:34px}
+  .picked-tag{font-size:10px;color:var(--muted);flex:1}
+  .picked-price{width:84px;padding:4px 6px;border-radius:6px;border:1px solid var(--border-2);background:var(--panel);color:#fff;font-size:13px;font-weight:800;text-align:right}
+  .picked-del{padding:3px 7px;border-radius:6px;background:rgba(239,68,68,.16);color:#fca5a5;font-size:11px;font-weight:800}
+  .choice-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+  .choice-btn{padding:9px 4px;border-radius:9px;background:var(--panel-2);border:1px solid var(--border);font-weight:900;font-size:12px;text-align:center}
+  .choice-btn.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));border-color:var(--gold);color:#fff}
+
+  .table-box{overflow-x:auto;border-radius:9px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel-2)}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-size:10px;text-transform:uppercase;background:var(--panel);white-space:nowrap}
+  tr.bet-row{cursor:pointer} tr.bet-row:hover td{background:rgba(168,85,247,.08)}
+  .nums-cell-summary{font-weight:900;color:var(--gold);font-size:13px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;white-space:nowrap}
+  .pill.abierto,.pill.ganada,.pill.ganador{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+  .pill.cerrado,.pill.liquidado,.pill.anulado,.pill.pendiente,.pill.vendido{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+  .pill.perdida,.pill.perdido{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+  .pill.reembolsada{background:rgba(168,85,247,.18);color:#e9d5ff;border:1px solid rgba(192,132,252,.35)}
+
+  /* TICKET */
+  .ticket-container{background:#0f0b1d;color:#f3efff;border-radius:8px;padding:14px;margin-top:10px;margin-bottom:10px;
+    position:relative;font-family:"Courier New",Courier,monospace;
+    box-shadow:inset 0 0 10px rgba(0,0,0,0.5),0 4px 15px rgba(0,0,0,0.4);border:1px solid #3b2c66}
+  .ticket-head{text-align:center;margin-bottom:10px;border-bottom:2px dashed #3b2c66;padding-bottom:8px}
+  .ticket-head h4{margin:0;font-size:15px;text-transform:uppercase;letter-spacing:2px;color:var(--green);font-weight:900}
+  .ticket-head p{margin:3px 0 0;font-size:11px;color:var(--muted)}
+  .ticket-big-nums-box{background:#191230;border:1px solid #4c3785;border-radius:10px;padding:10px;margin:8px 0 10px}
+  .ticket-big-nums-label{font-size:11px;font-weight:900;text-transform:uppercase;color:var(--muted);letter-spacing:.6px;margin-bottom:8px;text-align:center}
+  .ticket-big-nums-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .big-num-chip{background:#090711;border:2px solid var(--gold);border-radius:10px;padding:6px 10px;text-align:center;min-width:66px}
+  .big-num-chip .bn{display:block;font-size:24px;font-weight:900;color:var(--gold);line-height:1.1;letter-spacing:1px}
+  .big-num-chip .bm{display:block;font-size:12px;font-weight:800;color:#fff;margin-top:2px}
+  .ticket-row{display:flex;justify-content:space-between;align-items:flex-start;font-size:12px;margin-bottom:6px;line-height:1.3;gap:8px}
+  .ticket-row span:first-child{font-weight:bold;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.5px;flex-shrink:0}
+  .ticket-row .ticket-val{text-align:right;font-weight:bold;color:#fff;font-size:13px;word-break:break-word;width:65%}
+  .ticket-divider{border-top:1px dashed #3b2c66;margin:8px 0}
+  .ticket-foot{text-align:center;font-size:11px;color:var(--muted);line-height:1.35;margin-top:8px;padding-top:8px;border-top:1px dashed #3b2c66}
+  .ticket-foot strong{color:var(--gold);display:block;margin-bottom:4px;font-size:12px}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px;backdrop-filter:blur(4px)}
+  .modal{width:100%;max-width:460px;max-height:92vh;overflow-y:auto;background:var(--panel);border:1px solid var(--border-2);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .modal-head h3{margin:0;font-size:16px;font-weight:900}
+  .modal-close{width:32px;height:32px;border-radius:50%;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);font-size:17px}
+  .toast-container{position:fixed;bottom:calc(14px + var(--safe-bottom));left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;width:calc(100% - 32px);max-width:360px;pointer-events:none}
+  .toast{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:11px 14px;box-shadow:var(--shadow);font-size:12px;font-weight:700}
+  .toast.ok{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+  .toast.error{border-color:rgba(239,68,68,.5);color:#fca5a5}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="dot"></span><span>CryptoFinca · La Bolita</span></div>
+    <h1 class="auth-title">Bienvenido</h1>
+    <p class="auth-sub">Ingresa o crea tu cuenta para jugar</p>
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="login">Entrar</button>
+      <button type="button" class="tab" data-tab="register">Registrarme</button>
+    </div>
+    <form id="form-login">
+      <div class="field"><label>Usuario</label><input name="username" autocomplete="username" required /></div>
+      <div class="field"><label>Contraseña</label><div class="pw-wrap">
+        <input name="password" type="password" autocomplete="current-password" required />
+        <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+      </div></div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+      <div class="forgot-link-wrap"><button type="button" class="forgot-link" id="btn-open-forgot">¿Olvidaste tu contraseña?</button></div>
+      <div class="msg" id="msg-login"></div>
+    </form>
+    <form id="form-register" class="hidden">
+      <div class="field"><label>Usuario (≥3 caracteres)</label><input name="username" autocomplete="username" required /></div>
+      <div class="field"><label>Contraseña (≥6 caracteres)</label><div class="pw-wrap">
+        <input name="password" type="password" autocomplete="new-password" required minlength="6" />
+        <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+      </div></div>
+      <div class="field"><label>Repetir contraseña</label><div class="pw-wrap">
+        <input name="password2" type="password" autocomplete="new-password" required minlength="6" />
+        <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+      </div></div>
+      <div class="field"><label>Teléfono (obligatorio)</label><input name="phone" type="tel" placeholder="+53 5XXXXXXX" required /></div>
+      <div class="field"><label>Palabra secreta de recuperación</label><div class="pw-wrap">
+        <input name="recovery_secret" type="password" minlength="4" required />
+        <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+      </div><div class="field-hint">🔐 Guárdala bien.</div></div>
+      <div class="field"><label>Código de referido (opcional)</label><input name="referral_code" placeholder="Ej: ABC12345" /></div>
+      <button class="btn" type="submit">Crear cuenta</button>
+      <div class="msg" id="msg-register"></div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL RECUPERAR -->
+<div class="modal-backdrop hidden" id="modal-forgot">
+  <div class="modal">
+    <div class="modal-head"><h3>🔐 Recuperar contraseña</h3><button type="button" class="modal-close" data-close>×</button></div>
+    <form id="form-forgot-verify">
+      <div class="note" style="margin-bottom:10px;">Ingresa tu usuario y tu palabra secreta.</div>
+      <div class="field"><label>Usuario</label><input id="forgot-username" required /></div>
+      <div class="field"><label>Palabra secreta</label><div class="pw-wrap">
+        <input id="forgot-secret" type="password" minlength="4" required />
+        <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+      </div></div>
+      <button class="btn btn-purple" type="submit">Verificar</button>
+      <div class="msg" id="msg-forgot-1"></div>
+    </form>
+    <form id="form-forgot-reset" class="hidden">
+      <div class="note" style="margin-bottom:10px;">Usuario <b id="forgot-verified-user">—</b> verificado.</div>
+      <div class="field"><label>Nueva contraseña</label><div class="pw-wrap">
+        <input id="forgot-new-pw1" type="password" minlength="6" required />
+        <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+      </div></div>
+      <div class="field"><label>Repetir nueva contraseña</label><div class="pw-wrap">
+        <input id="forgot-new-pw2" type="password" minlength="6" required />
+        <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+      </div></div>
+      <button class="btn" type="submit">Guardar</button>
+      <div class="msg" id="msg-forgot-2"></div>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand-left">
+      <span class="brand-badge">B</span>
+      <span class="brand-name">La Bolita</span>
+    </div>
+    <div class="user-info">
+      <div class="user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <span class="uname" id="top-username">—</span>
+      </div>
+      <div class="balance-pill">
+        <span id="top-balance">0</span>
+        <span class="sym" id="top-symbol">Rc</span>
+      </div>
+      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="font-weight:900;font-size:14px;">Eventos disponibles</div>
+          <div id="txtOrigenDatos" class="note">Cargando...</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="sincronizarForzado()">↻ Actualizar</button>
+      </div>
+    </div>
+
+    <div class="seg-tabs">
+      <button type="button" class="seg-tab active" data-sec="eventos" onclick="switchSec('eventos')">Eventos</button>
+      <button type="button" class="seg-tab" data-sec="piscinas" onclick="switchSec('piscinas')">Piscinas</button>
+      <button type="button" class="seg-tab" data-sec="mis-jugadas" onclick="switchSec('mis-jugadas')">Mis jugadas</button>
+      <button type="button" class="seg-tab" data-sec="mis-tickets" onclick="switchSec('mis-tickets')">Mis tickets</button>
+    </div>
+
+    <section id="sec-eventos">
+      <div id="listaEventos" class="evento-grid"></div>
+    </section>
+
+    <section id="sec-piscinas" class="hidden">
+      <div id="listaPiscinas" class="evento-grid"></div>
+    </section>
+
+    <section id="sec-mis-jugadas" class="hidden">
+      <div class="card">
+        <div class="note" style="margin-bottom:8px;">Cada jugada agrupa todos sus números. Tócala para ver su ticket.</div>
+        <div class="table-box">
+          <table>
+            <thead><tr><th>Evento</th><th>Números</th><th>Total</th><th>Premio</th><th>Estado</th></tr></thead>
+            <tbody id="tbodyMisJugadas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-mis-tickets" class="hidden">
+      <div class="card">
+        <div class="note" style="margin-bottom:8px;">Tus tickets de piscina guardados en este dispositivo.</div>
+        <div id="listaMisTickets"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- RESULTADO INMERSIVO (evento liquidado) -->
+<div id="resultadoFs" class="resultado-fs hidden">
+  <div class="fs-top">
+    <div class="titulo" id="resTitulo">Resultado</div>
+    <button type="button" class="close" onclick="cerrarResultadoFs()">✕ Salir</button>
+  </div>
+
+  <div class="resultado-hero" id="resHero">
+    <div class="label">Número ganador</div>
+    <div class="titulo-evento" id="resEventoNombre">Evento</div>
+
+    <div class="bolas-ganadoras" id="resBolas"></div>
+
+    <div class="sub-resultados">
+      <div class="sub-card"><span class="k">Fijo</span><span class="v" id="resFijo">-</span></div>
+      <div class="sub-card"><span class="k">Corridos</span><span class="v" id="resCorridos">-</span></div>
+      <div class="sub-card"><span class="k">Parlés</span><span class="v parles" id="resParles">-</span></div>
+      <div class="sub-card"><span class="k">Candado</span><span class="v" id="resCandado" style="font-size:15px;">-</span></div>
+    </div>
+  </div>
+
+  <div class="mensaje-liquidado">
+    <div class="titulo-msg">🎉 ¡Felicidades a los ganadores!</div>
+    <div class="texto-msg" id="resMensaje">A los que no acertaron esta vez: la suerte cambia. ¡Te esperamos en la próxima tirada!</div>
+  </div>
+</div>
+
+<!-- PANTALLA INMERSIVA PISCINA -->
+<div id="piscinaFs" class="piscina-fs hidden">
+  <div class="fs-top">
+    <div class="titulo" id="pfTitulo">Piscina</div>
+    <button type="button" class="close" onclick="cerrarPiscinaFs()">✕ Salir</button>
+  </div>
+
+  <div class="cofre-wrap">
+    <div class="cofre">
+      <div class="cofre-lid"></div>
+      <div class="cofre-body"></div>
+      <div class="cofre-lock"></div>
+      <div class="cofre-spark"></div>
+      <div class="cofre-spark"></div>
+      <div class="cofre-spark"></div>
+      <div class="cofre-spark"></div>
+    </div>
+  </div>
+
+  <div class="acum-gigante">
+    <div class="label">Acumulado</div>
+    <div class="monto" id="pfAcumuladoWrap">0<span class="sym" id="pfSym">Rc</span></div>
+  </div>
+
+  <div class="panel-compra">
+    <div class="fila"><span>Precio por ticket</span><b id="pfPrecio">0</b></div>
+    <div class="fila"><span>Tickets disponibles</span><b id="pfDisponibles">0</b></div>
+    <div class="fila"><span>Tu saldo</span><b id="pfSaldo">0</b></div>
+
+    <div class="cant-control">
+      <button type="button" class="cant-btn" onclick="pfAjustarCant(-1)">−</button>
+      <input id="pfCant" type="number" class="cant-input" min="1" value="1" oninput="pfActualizarTotal()" />
+      <button type="button" class="cant-btn" onclick="pfAjustarCant(1)">+</button>
+    </div>
+
+    <div class="total"><span>Total a pagar:</span><span class="v" id="pfTotal">0</span></div>
+
+    <button type="button" class="btn-comprar" id="pfBtnComprar" onclick="pfComprar()">🎟️ Comprar tickets</button>
+    <div id="pfMsg" class="msg"></div>
+  </div>
+
+  <div class="tus-tickets-recientes">
+    <div class="titulo">Tus tickets en esta piscina</div>
+    <div id="pfTusTickets" class="chips-tickets"><div class="note">Aún no tienes tickets.</div></div>
+  </div>
+</div>
+
+<!-- PANTALLA COMPLETA DE JUEGO EVENTO -->
+<div id="playFullscreen" class="play-fullscreen hidden">
+  <div class="play-top">
+    <div>
+      <h3 id="playTituloSorteo" class="play-top-title">Evento</h3>
+      <div id="playSubtituloSorteo" class="play-top-sub"></div>
+    </div>
+    <button type="button" class="btn-close-fs" onclick="cerrarPantallaSorteo()">✕ Salir</button>
+  </div>
+  <div id="playInfoPagos" class="compact-strip"></div>
+  <div id="playLimitadosBox" class="lim-compact hidden"></div>
+  <div class="extras-compact">
+    <button type="button" class="btn btn-purple" onclick="abrirModalGrupo('terminal')">Terminales</button>
+    <button type="button" class="btn btn-purple" onclick="abrirModalGrupo('linea')">Líneas</button>
+  </div>
+  <div id="boardsCarousel" class="boards-carousel">
+    <div class="board-slide">
+      <div class="board-head"><span class="board-name">Tablero Fijo</span><span class="board-hint">Toca números · Desliza ➔</span></div>
+      <div id="tableroIndividual" class="board-100"></div>
+    </div>
+    <div class="board-slide">
+      <div class="board-head"><span class="board-name">Jugada Rápida</span>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="board-hint">Precio:</span>
+          <input id="inPrecioRapido" type="number" step="any" min="0.01" placeholder="10"
+            style="width:74px;padding:4px 6px;border-radius:6px;border:1px solid var(--border-2);background:var(--panel-2);color:#fff;font-size:13px;font-weight:800;"
+            oninput="aplicarPrecioRapidoATodos()" />
+        </div>
+      </div>
+      <div id="tableroRapido" class="board-100"></div>
+    </div>
+  </div>
+  <div class="picked-box">
+    <div class="row">
+      <span style="font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;">Elegidos (<span id="lblCantElegidos">0</span>)</span>
+      <button type="button" class="note" style="color:var(--red);font-weight:800;" onclick="limpiarSeleccion()">Limpiar</button>
+    </div>
+    <div id="listaSeleccionados" class="picked-list"><div class="note">Toca números o usa Terminales / Líneas.</div></div>
+    <div class="row" style="margin-top:8px;">
+      <div id="resumenTotalJugada" class="note" style="color:#fff;font-weight:800;">Total: 0 · Premio pot.: 0</div>
+    </div>
+    <div style="margin-top:8px;">
+      <button type="button" class="btn btn-green" id="btnConfirmarJugada" onclick="confirmarJugadasLote()">Aplicar jugada</button>
+    </div>
+    <div id="playMsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- MODAL GRUPO -->
+<div id="modalGrupoBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)cerrarModalGrupo()">
+  <div class="modal">
+    <div class="modal-head"><h3 id="tituloModalGrupo">Seleccionar</h3><button type="button" class="modal-close" onclick="cerrarModalGrupo()">✕</button></div>
+    <div id="gridOpcionesGrupo" class="choice-grid"></div>
+    <div class="field"><label for="inPrecioGrupo">Precio para cada número</label>
+      <input id="inPrecioGrupo" type="number" step="any" min="0.01" placeholder="10" /></div>
+    <button type="button" class="btn btn-green" onclick="agregarGrupoALista()">Agregar a mi jugada</button>
+  </div>
+</div>
+
+<!-- MODAL TICKET -->
+<div id="modalTicketJugada" class="modal-backdrop hidden" onclick="if(event.target===this)cerrarModalTicket()">
+  <div class="modal">
+    <div class="modal-head"><h3 id="tkModalTitulo">🧾 Ticket</h3><button type="button" class="modal-close" onclick="cerrarModalTicket()">✕</button></div>
+    <div id="tkAvisoBanner" class="note" style="color:#e9d5ff;font-weight:700;margin-bottom:12px;text-align:center;"></div>
+    <div class="ticket-container" style="margin-top:14px;">
+      <div class="ticket-head"><h4>Comprobante</h4><p id="tk-subestado">La Bolita</p></div>
+      <div class="ticket-big-nums-box">
+        <div class="ticket-big-nums-label">Números (<span id="tk-cant-nums">0</span>)</div>
+        <div id="tk-big-nums-grid" class="ticket-big-nums-grid"></div>
+      </div>
+      <div class="ticket-row"><span>Fecha:</span><span class="ticket-val" id="tk-jug-fecha">--</span></div>
+      <div class="ticket-row"><span>Evento:</span><span class="ticket-val" id="tk-jug-sorteo">---</span></div>
+      <div class="ticket-row"><span>Usuario:</span><span class="ticket-val" id="tk-jug-usuario">---</span></div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-row"><span>Total:</span><span class="ticket-val" id="tk-jug-monto">0</span></div>
+      <div class="ticket-row"><span>Premio:</span><span class="ticket-val" id="tk-jug-premio" style="color:var(--green);font-size:15px;">0</span></div>
+      <div class="ticket-row"><span>Estado:</span><span class="ticket-val" id="tk-jug-estado">PENDIENTE</span></div>
+      <div class="ticket-foot"><strong>🎟️ Guarda tu ticket.</strong>Consúltalo en Mis jugadas.</div>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="cerrarModalTicket()">Cerrar</button>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+const CFG = {
+  WORKER_AUTH: "https://registro.crytofinca.workers.dev",
+  WORKER_BOLITA: "https://loteria.crytofinca.workers.dev",
+  SUPABASE_URL: "https://msyawxxbswqibbjsluzk.supabase.co/rest/v1",
+  SUPABASE_ANON: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1zeWF3eHhic3dxaWJianNsdXprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTYyNzQsImV4cCI6MjExMTgzMjI3NH0.iw8CGyVWyorvqflOymfSr0J97pptqj3jpaXW3sNmue4",
+  TURSO_URL: "https://cryptofinca-cryptofinca.aws-us-east-1.turso.io",
+  TURSO_RO_TOKEN: "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicm8iLCJpYXQiOjE3OTY0NjE3MTYsImlkIjoiMDFhMjMyNjUtMzQwMS03MmRlLTkzNDYtMzJlYzg5OGRiNDY4Iiwia2lkIjoiMnhncDM3WTNOejliRVBuRDhyNVlvaGJ1T1huLVp2YmEyZklGUVJDbGdrMCIsInJpZCI6ImY5MmFjMmIzLTQzNzgtNDZmOS1iNmFkLTc5N2VhMGE1MTA2ZiJ9.RdAmrC-JkC9fuBpdhmHWJSS60B7h7l4EKUAqZxCNK0vGDAKCiUaQ-4R4b7_moMfDeSPmoPtX-yHLlhtaA0sEAg"
+};
+const TTL = { ONE_HOUR: 3600 * 1000 };
+const cache = {
+  get(key, ttl = TTL.ONE_HOUR) {
+    try { const raw = localStorage.getItem("cf_bol_" + key); if (!raw) return null;
+      const { d, t } = JSON.parse(raw); return (Date.now() - Number(t || 0) <= ttl) ? d : null; } catch { return null; }
+  },
+  getAny(key) { try { const raw = localStorage.getItem("cf_bol_" + key); return raw ? JSON.parse(raw).d ?? null : null; } catch { return null; } },
+  set(key, d) { try { localStorage.setItem("cf_bol_" + key, JSON.stringify({ d, t: Date.now() })); } catch {} },
+  clearSessionData() { Object.keys(localStorage).forEach(k => { if (k.startsWith("cf_bol_")) localStorage.removeItem(k); }); }
+};
+
+let state = {
+  token: localStorage.getItem("cf_token") || "",
+  userId: null, user: null,
+  tokenInfo: { name: "Revolicoins", symbol: "Rc" },
+  eventos: [], piscinas: [],
+  jugadasPorEvento: {},
+  misJugadas: [], misTicketsPiscina: [],
+  limitados: [],
+  eventoActivoId: null, piscinaActivaId: null,
+  resultadoActivoId: null,
+  seleccion: [],
+  modoGrupo: "terminal", valorGrupo: "0",
+  recoveryContext: null
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const show = el => el?.classList.remove("hidden");
+const hide = el => el?.classList.add("hidden");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function fmt(n, dec = 2) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return "0";
+  return num.toFixed(dec).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+}
+function fmtFechaHora(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  if (Number.isNaN(d.getTime())) return new Date().toLocaleString("es-ES");
+  return d.toLocaleString("es-ES", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
+}
+function toast(msg, type = "ok") {
+  const c = $("#toast-container"); if (!c) return;
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = `${type === "ok" ? "✓ " : "⚠ "}${msg}`;
+  c.appendChild(el); setTimeout(() => el.remove(), 2400);
+}
+function simbolo() { return state.tokenInfo.symbol || "Rc"; }
+
+/* Contraste automático para texto dentro de bolas según color de fondo */
+function textoContraste(hex) {
+  try {
+    const c = String(hex || "#8b5cf6").replace("#", "");
+    const r = parseInt(c.substring(0,2),16) || 0;
+    const g = parseInt(c.substring(2,4),16) || 0;
+    const b = parseInt(c.substring(4,6),16) || 0;
+    const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+    return lum > 0.6 ? "#0a0a0f" : "#ffffff";
+  } catch { return "#ffffff"; }
+}
+
+function animarContador(el, desde, hasta, dur = 800) {
+  const inicio = performance.now();
+  const paso = (t) => {
+    const p = Math.min(1, (t - inicio) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const v = desde + (hasta - desde) * eased;
+    el.textContent = fmt(v);
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+/* ============ AGRUPACIÓN Y CACHÉ ============ */
+function agruparFilasEnJugadas(filas) {
+  if (!Array.isArray(filas) || !filas.length) return [];
+  const grupos = new Map();
+  for (const r of filas) {
+    if (Array.isArray(r.items)) { grupos.set(String(r.jugadaId || r.id || Math.random()), r); continue; }
+    const ts = r.creada_en ? new Date(r.creada_en).getTime() : 0;
+    const bucket = ts ? Math.floor(ts / 5000) : `id_${r.id}`;
+    const key = `${r.evento_id || 0}_${bucket}_${r.estado || "pendiente"}`;
+    if (!grupos.has(key)) {
+      grupos.set(key, { jugadaId: key, evento_id: Number(r.evento_id),
+        creada_en: r.creada_en || new Date().toISOString(),
+        items: [], monto_total: 0, pago_potencial: 0,
+        pago_real: Number(r.pago_real || 0), estado: r.estado || "pendiente" });
+    }
+    const g = grupos.get(key);
+    const monto = Number(r.monto_total || 0);
+    const pot = Number(r.pago_potencial || 0);
+    g.items.push({ numero: String(r.numero || "").padStart(2, "0"), monto, premioPot: pot });
+    g.monto_total = Number((g.monto_total + monto).toFixed(2));
+    g.pago_potencial = Number((g.pago_potencial + pot).toFixed(2));
+    g.pago_real = Number((g.pago_real + Number(r.pago_real || 0)).toFixed(2));
+  }
+  return [...grupos.values()];
+}
+
+function persistirCacheUsuario() {
+  if (!state.userId) return;
+  const uid = state.userId;
+  cache.set(`user_${uid}`, state.user);
+  cache.set(`tokeninfo_${uid}`, state.tokenInfo);
+  cache.set(`eventos_${uid}`, state.eventos);
+  cache.set(`piscinas_${uid}`, state.piscinas);
+  cache.set(`ocup_${uid}`, state.jugadasPorEvento);
+  cache.set(`lim_${uid}`, state.limitados);
+  cache.set(`jugadas_${uid}`, state.misJugadas);
+  cache.set(`mistickets_${uid}`, state.misTicketsPiscina);
+}
+function cargarCacheUsuario(allowExpiredFallback = false) {
+  if (!state.userId) return false;
+  const uid = state.userId;
+  const getK = k => allowExpiredFallback ? (cache.get(k, TTL.ONE_HOUR) ?? cache.getAny(k)) : cache.get(k, TTL.ONE_HOUR);
+  const u = getK(`user_${uid}`); const ti = getK(`tokeninfo_${uid}`);
+  const ev = getK(`eventos_${uid}`); const pi = getK(`piscinas_${uid}`);
+  const ocu = getK(`ocup_${uid}`); const lim = getK(`lim_${uid}`);
+  const jug = getK(`jugadas_${uid}`); const tk = getK(`mistickets_${uid}`);
+  if (!u && !ev && !pi && !jug) return false;
+  if (u) state.user = u; if (ti) state.tokenInfo = ti;
+  if (Array.isArray(ev)) state.eventos = ev; if (Array.isArray(pi)) state.piscinas = pi;
+  if (ocu && typeof ocu === "object") state.jugadasPorEvento = ocu;
+  if (Array.isArray(lim)) state.limitados = lim;
+  if (Array.isArray(jug)) state.misJugadas = agruparFilasEnJugadas(jug);
+  if (Array.isArray(tk)) state.misTicketsPiscina = tk;
+  return true;
+}
+
+/* ============ HELPERS BD ============ */
+async function hashSecretWord(raw) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(raw || "").trim().toLowerCase()));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function decodeJwt(token) {
+  try { const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))); } catch { return null; }
+}
+function isJwtExpired(token) {
+  const p = decodeJwt(token); if (!p) return true;
+  return Boolean(p.exp && Date.now() >= Number(p.exp) * 1000);
+}
+async function postJson(url, body, bearer = "") {
+  const headers = { "Content-Type": "application/json" };
+  if (bearer) headers["Authorization"] = `Bearer ${bearer}`;
+  const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+  const txt = await res.text();
+  let data = {}; try { data = txt ? JSON.parse(txt) : {}; } catch { data = { error: txt }; }
+  if (!res.ok || data.ok === false) throw new Error(data.error || data.message || `HTTP ${res.status}`);
+  return data;
+}
+async function supaRead(endpoint) {
+  const base = CFG.SUPABASE_URL.replace(/\/+$/, "");
+  const res = await fetch(`${base}/${endpoint.replace(/^\/+/, "")}`, {
+    headers: { "apikey": CFG.SUPABASE_ANON, "Authorization": `Bearer ${CFG.SUPABASE_ANON}` }
+  });
+  const txt = await res.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = { message: txt }; }
+  if (!res.ok) throw new Error(data?.message || data?.error || `Supabase HTTP ${res.status}`);
+  return data;
+}
+async function tursoRead(sql, args = []) {
+  const base = CFG.TURSO_URL.replace(/^libsql:\/\//i, "https://").replace(/\/+$/, "");
+  const res = await fetch(`${base}/v2/pipeline`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${CFG.TURSO_RO_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      requests: [
+        { type: "execute", stmt: { sql, args: args.map(v => typeof v === "number" ? { type: Number.isInteger(v) ? "integer" : "float", value: Number.isInteger(v) ? String(v) : v } : { type: "text", value: String(v) }) } },
+        { type: "close" }
+      ]
+    })
+  });
+  const data = await res.json();
+  const step = data?.results?.[0];
+  if (!res.ok || !step || step.type === "error") throw new Error(step?.error?.message || "Turso RO error");
+  const cols = step.response.result.cols.map(c => c.name);
+  return step.response.result.rows.map(r => {
+    const o = {};
+    r.forEach((cell, i) => { o[cols[i]] = !cell || cell.type === "null" ? null : (cell.type === "integer" || cell.type === "float") ? Number(cell.value) : cell.value; });
+    return o;
+  });
+}
+
+async function cargarDesdeBD(mostrarAviso = false) {
+  if (!state.userId) return;
+  try {
+    $("#txtOrigenDatos").textContent = "Sincronizando...";
+    try {
+      const cfg = await tursoRead("SELECT token_name, token_symbol FROM economy_config WHERE id = 1 LIMIT 1");
+      if (cfg[0]) state.tokenInfo = { name: cfg[0].token_name || "Revolicoins", symbol: cfg[0].token_symbol || "Rc" };
+    } catch {}
+
+    const [users, eventosAbiertos, eventosLiquidados, piscinas, misJ] = await Promise.all([
+      tursoRead("SELECT id, username, tokens FROM users WHERE id = ? LIMIT 1", [Number(state.userId)]),
+      supaRead("bolita_eventos?select=*&estado=eq.abierto&order=id.desc&limit=20"),
+      supaRead("bolita_eventos?select=*&estado=eq.liquidado&order=liquidado_en.desc&limit=10").catch(() => []),
+      supaRead("bolita_piscinas?select=*&estado=in.(abierto,liquidado)&order=id.desc&limit=20"),
+      supaRead(`bolita_evento_jugadas?select=*&usuario_id=eq.${encodeURIComponent(String(state.userId))}&order=id.desc&limit=120`)
+    ]);
+
+    state.user = users?.[0] || state.user || { id: state.userId, username: `ID #${state.userId}`, tokens: 0 };
+    state.eventos = [...(eventosAbiertos || []), ...(eventosLiquidados || [])];
+    state.piscinas = piscinas || [];
+    state.misJugadas = agruparFilasEnJugadas(Array.isArray(misJ) ? misJ : []);
+
+    state.jugadasPorEvento = {};
+    const eventosActivos = state.eventos.filter(e => String(e.estado).toLowerCase() === "abierto");
+    for (const e of eventosActivos) state.jugadasPorEvento[Number(e.id)] = [];
+    if (eventosActivos.length > 0) {
+      const ids = eventosActivos.map(e => Number(e.id));
+      const [jugTodos, limTodos] = await Promise.all([
+        supaRead(`bolita_evento_jugadas?select=evento_id,modalidad,tipo_entrada,numero,monto_total&evento_id=in.(${ids.join(",")})&estado=neq.reembolsada`),
+        supaRead(`bolita_numeros_limitados?select=*&activo=eq.true&or=(evento_id.in.(${ids.join(",")}),evento_id.is.null)`).catch(() => [])
+      ]);
+      for (const j of jugTodos || []) {
+        const eid = Number(j.evento_id);
+        if (!state.jugadasPorEvento[eid]) state.jugadasPorEvento[eid] = [];
+        state.jugadasPorEvento[eid].push(j);
+      }
+      state.limitados = Array.isArray(limTodos) ? limTodos : [];
+    } else state.limitados = [];
+
+    try {
+      const misTickets = await supaRead(`bolita_piscina_tickets?select=*&usuario_id=eq.${encodeURIComponent(String(state.userId))}&order=id.desc`);
+      state.misTicketsPiscina = Array.isArray(misTickets) ? misTickets : [];
+    } catch { state.misTicketsPiscina = cache.getAny(`mistickets_${state.userId}`) || []; }
+
+    persistirCacheUsuario();
+    renderAll("Caché local guardada (TTL 1h)");
+    if (mostrarAviso) toast("Datos actualizados", "ok");
+  } catch (err) {
+    if (cargarCacheUsuario(true)) { renderAll("Caché local (sin conexión)"); toast("Usando caché local", "error"); }
+    else { $("#txtOrigenDatos").textContent = "Error BD: " + err.message; renderListaEventos(err.message); toast(err.message, "error"); }
+  }
+}
+function sincronizarForzado() { cargarDesdeBD(true); }
+function tituloEvento(e) { return e?.nombre || `Evento #${e?.id || ""}`; }
+function getCfgEvento(e) {
+  return {
+    apuestas_abiertas: String(e?.estado || "").toLowerCase() === "abierto" && (!e?.fecha_cierre || new Date(e.fecha_cierre) > new Date()),
+    pago_fijo: Number(e?.pago_fijo ?? 80), pago_parlet: Number(e?.pago_parlet ?? 1000),
+    pago_candado: Number(e?.pago_candado ?? 5000), max_por_numero: Number(e?.max_por_numero ?? 100)
+  };
+}
+function expandirFijo(tipo, raw) {
+  const s = String(raw || "").trim();
+  if (tipo === "linea") { const d = /^\d{2}$/.test(s) ? s[0] : s; if (/^[0-9]$/.test(d)) return Array.from({ length: 10 }, (_, i) => `${d}${i}`); }
+  if (tipo === "terminal") { const t = /^\d{2}$/.test(s) ? s[1] : s; if (/^[0-9]$/.test(t)) return Array.from({ length: 10 }, (_, i) => `${i}${t}`); }
+  const n = s.padStart(2, "0");
+  return /^\d{2}$/.test(n) ? [n] : [];
+}
+
+function switchSec(sec) {
+  $$(".seg-tab").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
+  ["eventos","piscinas","mis-jugadas","mis-tickets"].forEach(s => { $(`#sec-${s}`).classList.toggle("hidden", s !== sec); });
+  if (sec === "mis-jugadas") renderMisJugadas();
+  if (sec === "mis-tickets") renderMisTickets();
+}
+
+function renderAll(origen = "Caché local (TTL 1h)") {
+  $("#txtOrigenDatos").textContent = origen;
+  const u = state.user || { username: `#${state.userId}`, tokens: 0 };
+  $("#avatar").textContent = (u.username || "?").slice(0, 1).toUpperCase();
+  $("#top-username").textContent = u.username || `#${state.userId}`;
+  $("#top-balance").textContent = fmt(u.tokens);
+  $("#top-symbol").textContent = simbolo();
+  renderListaEventos();
+  renderListaPiscinas();
+  renderMisJugadas();
+  renderMisTickets();
+}
+
+function renderListaEventos(errMsg = "") {
+  const cont = $("#listaEventos");
+  if (!state.eventos.length) {
+    cont.innerHTML = `<div class="card"><div class="note">${errMsg ? esc(errMsg) : "Sin eventos."}</div></div>`;
+    return;
+  }
+  cont.innerHTML = state.eventos.map(e => {
+    const cfg = getCfgEvento(e);
+    const est = String(e.estado || "").toLowerCase();
+    const color = e.color || "#8b5cf6";
+
+    if (est === "liquidado") {
+      // Reconstruir 7 dígitos para mostrar en la tarjeta
+      const fijo = String(e.num_fijo || "").padStart(2, "0");
+      const c1 = String(e.num_corrido_1 || "").padStart(2, "0");
+      const c2 = String(e.num_corrido_2 || "").padStart(2, "0");
+      let p3 = String(e.pick3 || "").replace(/\D/g, "");
+      let p4 = String(e.pick4 || "").replace(/\D/g, "");
+      if (!p3 || p3.length < 3) p3 = "0" + fijo;
+      if (!p4 || p4.length < 4) p4 = c1 + c2;
+      p3 = p3.padStart(3, "0").slice(-3);
+      p4 = p4.padStart(4, "0").slice(-4);
+
+      return `
+        <div class="evento-card evento-card-liquidado" style="--ev-color:${esc(color)}" onclick="abrirResultadoFs(${e.id})">
+          <div class="evento-liquidado-badge">Liquidado</div>
+          <div>
+            <div class="evento-head">
+              <div>
+                <h4 class="evento-title">${esc(tituloEvento(e))}</h4>
+                <div class="evento-sub">#${esc(e.id)} · Liquidado: ${fmtFechaHora(e.liquidado_en)}</div>
+              </div>
+            </div>
+            ${e.info ? `<div class="evento-info">ℹ️ ${esc(e.info)}</div>` : ""}
+            <div style="margin-top:10px; text-align:center;">
+              <div style="font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); font-weight:800; margin-bottom:6px;">Número ganador</div>
+              <div style="font-family:'Courier New',monospace; font-weight:900; font-size:24px; color:var(--gold); letter-spacing:2px; text-shadow:0 0 12px rgba(245,183,39,.5);">
+                ${esc(p3)}${esc(p4)}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); abrirResultadoFs(${e.id})">Ver resultado</button>
+        </div>`;
+    }
+
+    return `
+      <div class="evento-card" style="--ev-color:${esc(color)}" onclick="abrirPantallaSorteo(${e.id})">
+        <div>
+          <div class="evento-head">
+            <div>
+              <h4 class="evento-title">${esc(tituloEvento(e))}</h4>
+              <div class="evento-sub">#${esc(e.id)} · Cierre: ${fmtFechaHora(e.fecha_cierre)}</div>
+            </div>
+            <span class="pill ${esc(est)}">${esc(e.estado)}</span>
+          </div>
+          ${e.info ? `<div class="evento-info">ℹ️ ${esc(e.info)}</div>` : ""}
+          <div class="evento-premios" style="margin-top:10px;">
+            <div class="premio-box"><span class="k">Fijo</span><span class="v">×${fmt(cfg.pago_fijo)}</span></div>
+            <div class="premio-box"><span class="k">Parlet</span><span class="v">×${fmt(cfg.pago_parlet)}</span></div>
+            <div class="premio-box"><span class="k">Candado</span><span class="v">×${fmt(cfg.pago_candado)}</span></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-green" ${cfg.apuestas_abiertas ? "" : "disabled"} onclick="event.stopPropagation(); abrirPantallaSorteo(${e.id})">
+          ${cfg.apuestas_abiertas ? "Haz tu jugada" : "Cerrado"}
+        </button>
+      </div>`;
+  }).join("");
+}
+
+function renderListaPiscinas() {
+  const cont = $("#listaPiscinas");
+  if (!state.piscinas.length) {
+    cont.innerHTML = `<div class="card"><div class="note">Sin piscinas.</div></div>`;
+    return;
+  }
+  cont.innerHTML = state.piscinas.map(p => {
+    const acum = Number(p.acumulado_neto || 0);
+    const est = String(p.estado || "").toLowerCase();
+    const abierta = est === "abierto" && new Date(p.fecha_cierre) > new Date();
+    return `
+      <div class="piscina-card" style="--ev-color:${esc(p.color || "#f59e0b")}" onclick="abrirPiscinaFs(${p.id})">
+        <div>
+          <h4 class="piscina-title">${esc(p.nombre || `Piscina #${p.id}`)}</h4>
+          <div class="piscina-sub">Cierre: ${fmtFechaHora(p.fecha_cierre)}</div>
+        </div>
+        ${p.info ? `<div class="evento-info">ℹ️ ${esc(p.info)}</div>` : ""}
+        <div class="piscina-acum-show">
+          <div class="label">Acumulado</div>
+          <div class="amount">${fmt(acum)}<span class="sym">${esc(simbolo())}</span></div>
+        </div>
+        <div class="piscina-meta">
+          <span>Ticket: <b>${fmt(p.precio_ticket)} ${esc(simbolo())}</b></span>
+          <span>Tickets: <b>${p.total_tickets}</b></span>
+        </div>
+        <button type="button" class="piscina-cta ${abierta ? "" : "cerrada"}" ${abierta ? "" : "disabled"} onclick="event.stopPropagation(); abrirPiscinaFs(${p.id})">
+          ${abierta ? "🎟️ Entrar al paraíso" : "Cerrada"}
+        </button>
+      </div>`;
+  }).join("");
+}
+
+/* ============ LIMITADOS ============ */
+function getLimitadosDelEvento(eventoId) {
+  return (state.limitados || []).filter(l =>
+    l.activo && (l.evento_id == null || Number(l.evento_id) === Number(eventoId))
+  );
+}
+function aplicarLimitadosANumero(eventoId, numero) {
+  let tope = null;
+  let multiplicador = null;
+  for (const r of getLimitadosDelEvento(eventoId)) {
+    const n = String(r.numero || "").padStart(2, "0");
+    if (n !== numero) continue;
+    if (r.max_capacidad_numero != null) {
+      const v = Number(r.max_capacidad_numero);
+      tope = tope == null ? v : Math.min(tope, v);
+    }
+    if (r.multiplicador_pago != null) {
+      multiplicador = multiplicador == null ? Number(r.multiplicador_pago) : Math.min(multiplicador, Number(r.multiplicador_pago));
+    }
+  }
+  return { tope, multiplicador };
+}
+function getCuposDisponibles(e) {
+  const cfg = getCfgEvento(e);
+  const eid = Number(e.id);
+  const jugadas = state.jugadasPorEvento[eid] || [];
+  const topeGeneral = cfg.max_por_numero || 100;
+  const ocup = {};
+  for (let i = 0; i < 100; i++) ocup[String(i).padStart(2, "0")] = 0;
+  for (const j of jugadas) {
+    if (j.modalidad === "fijo") {
+      const nums = expandirFijo(j.tipo_entrada || "numero", j.numero);
+      const share = nums.length ? Number(j.monto_total || 0) / nums.length : 0;
+      for (const n of nums) ocup[n] = (ocup[n] || 0) + share;
+    }
+  }
+  const disp = {};
+  const limitadosInfo = {};
+  for (let i = 0; i < 100; i++) {
+    const k = String(i).padStart(2, "0");
+    const { tope, multiplicador } = aplicarLimitadosANumero(eid, k);
+    const topeEfectivo = tope != null ? Math.min(tope, topeGeneral) : topeGeneral;
+    disp[k] = Math.max(0, Number((topeEfectivo - (ocup[k] || 0)).toFixed(2)));
+    if (tope != null || multiplicador != null) limitadosInfo[k] = { tope, multiplicador };
+  }
+  return { disp, limitadosInfo };
+}
+
+function abrirPantallaSorteo(eventoId) {
+  const e = state.eventos.find(x => Number(x.id) === Number(eventoId));
+  if (!e) return;
+  if (String(e.estado).toLowerCase() === "liquidado") return abrirResultadoFs(eventoId);
+  state.eventoActivoId = Number(eventoId);
+  state.seleccion = [];
+  const cfg = getCfgEvento(e);
+  $("#playTituloSorteo").textContent = tituloEvento(e);
+  $("#playSubtituloSorteo").textContent = `#${e.id} · Cierre: ${fmtFechaHora(e.fecha_cierre)} · Tope: ${fmt(cfg.max_por_numero)} ${simbolo()}`;
+  $("#playInfoPagos").innerHTML = `
+    <div class="c-pill"><span class="k">Fijo</span><span class="v">×${fmt(cfg.pago_fijo)}</span></div>
+    <div class="c-pill"><span class="k">Parlet</span><span class="v">×${fmt(cfg.pago_parlet)}</span></div>
+    <div class="c-pill"><span class="k">Candado</span><span class="v">×${fmt(cfg.pago_candado)}</span></div>`;
+  const limActivos = getLimitadosDelEvento(e.id);
+  if (limActivos.length > 0) {
+    const txt = limActivos.map(r => {
+      const n = String(r.numero).padStart(2, "0");
+      const extra = [r.multiplicador_pago != null ? `×${fmt(r.multiplicador_pago)}` : "", r.max_capacidad_numero != null ? `tope ${fmt(r.max_capacidad_numero)}` : ""].filter(Boolean).join(" · ");
+      return `<b>${esc(n)}</b>${extra ? ` (${esc(extra)})` : ""}`;
+    }).join(" · ");
+    $("#playLimitadosBox").innerHTML = `Limitados: ${txt}`;
+    show($("#playLimitadosBox"));
+  } else hide($("#playLimitadosBox"));
+  $("#inPrecioRapido").value = ""; $("#playMsg").textContent = ""; $("#boardsCarousel").scrollLeft = 0;
+  renderTablerosYLista();
+  show($("#playFullscreen"));
+}
+function cerrarPantallaSorteo() { state.eventoActivoId = null; state.seleccion = []; hide($("#playFullscreen")); }
+function toggleNumero(num, precioPorDefecto = "", etiqueta = "Fijo") {
+  const idx = state.seleccion.findIndex(x => x.numero === num);
+  if (idx >= 0) state.seleccion.splice(idx, 1);
+  else { const val = precioPorDefecto !== "" ? Number(precioPorDefecto) : ""; state.seleccion.push({ numero: num, precio: val, etiqueta }); }
+  renderTablerosYLista();
+}
+function aplicarPrecioRapidoATodos() {
+  const raw = $("#inPrecioRapido").value; if (raw === "") return;
+  const p = Number(raw); if (!(p > 0)) return;
+  state.seleccion = state.seleccion.map(it => ({ ...it, precio: p }));
+  renderListaSeleccionados(); renderResumenTotal();
+}
+function limpiarSeleccion() { state.seleccion = []; renderTablerosYLista(); }
+function renderTablerosYLista() {
+  const e = state.eventos.find(x => Number(x.id) === Number(state.eventoActivoId));
+  if (!e) return;
+  const { disp, limitadosInfo } = getCuposDisponibles(e);
+  const elegidosSet = new Set(state.seleccion.map(x => x.numero));
+  let html = "";
+  for (let i = 0; i < 100; i++) {
+    const k = String(i).padStart(2, "0");
+    const libre = disp[k] ?? 0;
+    const isSel = elegidosSet.has(k);
+    const isFull = libre <= 0;
+    const tieneLimite = !!limitadosInfo[k];
+    html += `<div class="tile ${isFull ? "full" : ""} ${isSel ? "selected" : ""} ${tieneLimite ? "limitado" : ""}" onclick="onClickTile('${k}')">
+      <span class="num">${k}</span><span class="amt">${fmt(libre)}</span></div>`;
+  }
+  $("#tableroIndividual").innerHTML = html;
+  $("#tableroRapido").innerHTML = html;
+  renderListaSeleccionados(); renderResumenTotal();
+}
+function onClickTile(num) {
+  const car = $("#boardsCarousel");
+  const enRapido = car.clientWidth > 0 && Math.round(car.scrollLeft / car.clientWidth) === 1;
+  const pRap = $("#inPrecioRapido").value.trim();
+  if (enRapido && pRap !== "" && Number(pRap) > 0) toggleNumero(num, Number(pRap), "Rápida");
+  else toggleNumero(num, "", "Fijo");
+}
+function renderListaSeleccionados() {
+  $("#lblCantElegidos").textContent = String(state.seleccion.length);
+  const cont = $("#listaSeleccionados");
+  if (!state.seleccion.length) { cont.innerHTML = `<div class="note">Toca números o usa Terminales / Líneas.</div>`; return; }
+  cont.innerHTML = state.seleccion.map((item, idx) => `
+    <div class="picked-row">
+      <span class="picked-num">${esc(item.numero)}</span>
+      <span class="picked-tag">${esc(item.etiqueta)}</span>
+      <input type="number" step="any" min="0.01" class="picked-price" placeholder="Precio" value="${item.precio !== "" ? esc(item.precio) : ""}" oninput="cambiarPrecioItem(${idx}, this.value)" />
+      <button type="button" class="picked-del" onclick="quitarItem(${idx})">✕</button>
+    </div>`).join("");
+}
+function cambiarPrecioItem(idx, val) {
+  if (!state.seleccion[idx]) return;
+  state.seleccion[idx].precio = val === "" ? "" : Number(val);
+  renderResumenTotal();
+}
+function quitarItem(idx) { state.seleccion.splice(idx, 1); renderTablerosYLista(); }
+function renderResumenTotal() {
+  const e = state.eventos.find(x => Number(x.id) === Number(state.eventoActivoId));
+  const cfg = getCfgEvento(e);
+  let total = 0, premioPot = 0;
+  for (const it of state.seleccion) {
+    const p = Number(it.precio || 0);
+    if (p > 0) {
+      const { multiplicador } = aplicarLimitadosANumero(e.id, it.numero);
+      const mult = multiplicador != null ? multiplicador : cfg.pago_fijo;
+      total += p; premioPot += p * mult;
+    }
+  }
+  $("#resumenTotalJugada").textContent = `Total: ${fmt(total)} ${simbolo()} · Premio pot.: ${fmt(premioPot)} ${simbolo()}`;
+}
+
+/* ============ MODAL GRUPO ============ */
+function abrirModalGrupo(tipo) {
+  state.modoGrupo = tipo; state.valorGrupo = "0";
+  $("#tituloModalGrupo").textContent = tipo === "terminal" ? "Elegir Terminal" : "Elegir Línea";
+  $("#inPrecioGrupo").value = "";
+  const btns = [];
+  for (let d = 0; d <= 9; d++) {
+    const label = tipo === "terminal" ? `Term ${d}` : `${d}0s`;
+    btns.push(`<button type="button" class="choice-btn ${d === 0 ? "active" : ""}" onclick="elegirValorGrupo('${d}', this)">${label}</button>`);
+  }
+  $("#gridOpcionesGrupo").innerHTML = btns.join("");
+  show($("#modalGrupoBackdrop"));
+}
+function elegirValorGrupo(val, btnEl) {
+  state.valorGrupo = String(val);
+  $$("#gridOpcionesGrupo .choice-btn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+}
+function cerrarModalGrupo() { hide($("#modalGrupoBackdrop")); }
+function agregarGrupoALista() {
+  const precio = Number($("#inPrecioGrupo").value || 0);
+  if (!(precio > 0)) return toast("Pon un precio válido", "error");
+  const d = state.valorGrupo;
+  const nums = state.modoGrupo === "terminal" ? Array.from({ length: 10 }, (_, i) => `${i}${d}`) : Array.from({ length: 10 }, (_, i) => `${d}${i}`);
+  const tag = state.modoGrupo === "terminal" ? `Term ${d}` : `Línea ${d}0s`;
+  for (const n of nums) {
+    const ex = state.seleccion.find(x => x.numero === n);
+    if (ex) { ex.precio = precio; ex.etiqueta = tag; }
+    else state.seleccion.push({ numero: n, precio, etiqueta: tag });
+  }
+  cerrarModalGrupo(); renderTablerosYLista();
+  toast(`Agregados 10 números (${tag})`, "ok");
+}
+
+/* ============ RESULTADO INMERSIVO (evento liquidado) ============ */
+function abrirResultadoFs(eventoId) {
+  const e = state.eventos.find(x => Number(x.id) === Number(eventoId));
+  if (!e) return;
+  state.resultadoActivoId = Number(eventoId);
+
+  const color = e.color || "#8b5cf6";
+
+  // Reconstruir 7 dígitos
+  const fijo = String(e.num_fijo || "").padStart(2, "0");
+  const c1 = String(e.num_corrido_1 || "").padStart(2, "0");
+  const c2 = String(e.num_corrido_2 || "").padStart(2, "0");
+
+  let p3 = String(e.pick3 || "").replace(/\D/g, "");
+  let p4 = String(e.pick4 || "").replace(/\D/g, "");
+
+  if (!p3 || p3.length < 3) p3 = "0" + fijo;
+  if (!p4 || p4.length < 4) p4 = c1 + c2;
+
+  p3 = p3.padStart(3, "0").slice(-3);
+  p4 = p4.padStart(4, "0").slice(-4);
+
+  const digitosP3 = p3.split("");
+  const digitosP4 = p4.split("");
+
+  const parles = [];
+  if (fijo !== c1) parles.push(`${fijo}-${c1}`);
+  if (fijo !== c2) parles.push(`${fijo}-${c2}`);
+  if (c1 !== c2) parles.push(`${c1}-${c2}`);
+  const candado = `${fijo} · ${c1} · ${c2}`;
+
+  $("#resTitulo").textContent = `Resultado · ${tituloEvento(e)}`;
+  $("#resEventoNombre").textContent = `${tituloEvento(e)} · #${e.id}`;
+  $("#resHero").style.setProperty("--ev-color", color);
+
+  const textoBola = textoContraste(color);
+  const renderBola = (d) =>
+    `<div class="bola" style="--ev-color:${esc(color)}; --bola-text:${textoBola}">${esc(d)}</div>`;
+
+  // 3 arriba (Pick 3), 4 abajo (Pick 4)
+  $("#resBolas").innerHTML = `
+    <div>
+      <div class="bolas-etiqueta">Pick 3</div>
+      <div class="bolas-fila bolas-fila-3">${digitosP3.map(renderBola).join("")}</div>
+    </div>
+    <div>
+      <div class="bolas-etiqueta">Pick 4</div>
+      <div class="bolas-fila bolas-fila-4">${digitosP4.map(renderBola).join("")}</div>
+    </div>
+  `;
+
+  $("#resFijo").textContent = fijo;
+  $("#resCorridos").textContent = `${c1} / ${c2}`;
+  $("#resParles").textContent = parles.length ? parles.join("  ·  ") : "—";
+  $("#resCandado").textContent = candado;
+
+  // Mensaje personalizado
+  const misJugadasEvento = (state.misJugadas || []).filter(j => Number(j.evento_id) === Number(eventoId));
+  const gano = misJugadasEvento.some(j => String(j.estado).toLowerCase() === "ganada");
+  const mensajeBase = "A los que no acertaron esta vez: la suerte cambia. ¡Te esperamos en la próxima tirada!";
+  const mensajeTitulo = gano ? "🎉 ¡Felicidades, ganaste!" : "🎉 ¡Felicidades a los ganadores!";
+  $("#resMensaje").textContent = gano ? "Tu jugada resultó ganadora. Revisa tu saldo y sigue participando." : mensajeBase;
+  document.querySelector("#resultadoFs .titulo-msg").textContent = mensajeTitulo;
+
+  show($("#resultadoFs"));
+}
+function cerrarResultadoFs() { state.resultadoActivoId = null; hide($("#resultadoFs")); }
+
+/* ============ PISCINA INMERSIVA ============ */
+function abrirPiscinaFs(piscinaId) {
+  const p = state.piscinas.find(x => Number(x.id) === Number(piscinaId));
+  if (!p) return;
+  state.piscinaActivaId = Number(piscinaId);
+  $("#pfTitulo").textContent = p.nombre || `Piscina #${p.id}`;
+  $("#pfSym").textContent = simbolo();
+  $("#pfPrecio").textContent = `${fmt(p.precio_ticket)} ${simbolo()}`;
+  const disponibles = Math.max(0, Number(p.total_tickets) - Number(p._vendidos || 0));
+  $("#pfDisponibles").textContent = String(disponibles);
+  $("#pfSaldo").textContent = `${fmt(state.user?.tokens || 0)} ${simbolo()}`;
+  const wrap = $("#pfAcumuladoWrap");
+  wrap.innerHTML = "";
+  const txt = document.createTextNode("0");
+  const sym = document.createElement("span"); sym.className = "sym"; sym.id = "pfSym"; sym.textContent = simbolo();
+  wrap.appendChild(txt); wrap.appendChild(sym);
+  animarContador(txt, 0, Number(p.acumulado_neto || 0), 900);
+  $("#pfCant").value = "1";
+  $("#pfTotal").textContent = `${fmt(p.precio_ticket)} ${simbolo()}`;
+  $("#pfMsg").textContent = "";
+  $("#pfBtnComprar").disabled = !(String(p.estado).toLowerCase() === "abierto" && new Date(p.fecha_cierre) > new Date());
+  const mios = (state.misTicketsPiscina || []).filter(t => Number(t.piscina_id) === Number(piscinaId));
+  const cont = $("#pfTusTickets");
+  if (!mios.length) cont.innerHTML = `<div class="note">Aún no tienes tickets aquí.</div>`;
+  else cont.innerHTML = mios.map(t => `<div class="chip-ticket">${esc(t.numero_ticket)}</div>`).join("");
+  show($("#piscinaFs"));
+}
+function cerrarPiscinaFs() { state.piscinaActivaId = null; hide($("#piscinaFs")); }
+function pfAjustarCant(delta) {
+  const inp = $("#pfCant");
+  const v = Math.max(1, Number(inp.value || 1) + delta);
+  inp.value = String(v); pfActualizarTotal();
+}
+function pfActualizarTotal() {
+  const p = state.piscinas.find(x => Number(x.id) === Number(state.piscinaActivaId));
+  if (!p) return;
+  const cant = Math.max(1, Number($("#pfCant").value || 1));
+  $("#pfTotal").textContent = `${fmt(cant * Number(p.precio_ticket))} ${simbolo()}`;
+}
+async function pfComprar() {
+  const p = state.piscinas.find(x => Number(x.id) === Number(state.piscinaActivaId));
+  if (!p) return;
+  const cant = Math.max(1, Number($("#pfCant").value || 1));
+  const btn = $("#pfBtnComprar"); btn.disabled = true;
+  $("#pfMsg").textContent = "Comprando..."; $("#pfMsg").className = "msg";
+  try {
+    const res = await postJson(`${CFG.WORKER_BOLITA}/api/piscina/comprar`, {
+      usuario_id: String(state.userId), piscina_id: p.id, cantidad: cant
+    });
+    if (res.ok) {
+      state.misTicketsPiscina = [...(res.tickets || []), ...state.misTicketsPiscina];
+      if (res.acumulado_neto !== undefined) p.acumulado_neto = Number(res.acumulado_neto);
+      if (res.nuevo_saldo !== undefined) state.user.tokens = Number(res.nuevo_saldo);
+      persistirCacheUsuario(); renderAll("Tickets comprados");
+      abrirPiscinaFs(p.id);
+      toast(`¡Compraste ${cant} ticket(s)!`, "ok");
+    } else { $("#pfMsg").textContent = res.error || "Error"; $("#pfMsg").className = "msg error"; }
+  } catch (err) {
+    $("#pfMsg").textContent = err.message; $("#pfMsg").className = "msg error"; toast(err.message, "error");
+  } finally { btn.disabled = false; }
+}
+
+/* ============ MIS JUGADAS / TICKETS ============ */
+function renderMisJugadas() {
+  const jugadasLocales = state.userId
+    ? (cache.get(`jugadas_${state.userId}`, TTL.ONE_HOUR) ?? cache.getAny(`jugadas_${state.userId}`) ?? state.misJugadas)
+    : state.misJugadas;
+  state.misJugadas = agruparFilasEnJugadas(Array.isArray(jugadasLocales) ? jugadasLocales : []);
+  const tb = $("#tbodyMisJugadas");
+  if (!state.misJugadas.length) { tb.innerHTML = `<tr><td colspan="5">Sin jugadas.</td></tr>`; return; }
+  const mapa = {};
+  for (const e of state.eventos) mapa[Number(e.id)] = `${tituloEvento(e)} (#${e.id})`;
+  tb.innerHTML = state.misJugadas.map((j, idx) => {
+    const items = Array.isArray(j.items) ? j.items : [];
+    const numsStr = items.map(x => x.numero).join(", ");
+    const st = String(j.estado || "pendiente").toLowerCase();
+    const premioMostrar = st === "ganada" ? (j.pago_real || j.pago_potencial || 0) : (j.pago_potencial || j.pago_real || 0);
+    return `<tr class="bet-row" onclick="verTicketDesdeHistorial(${idx})">
+      <td>${esc(mapa[Number(j.evento_id)] || `#${j.evento_id}`)}</td>
+      <td><div class="nums-cell-summary">${esc(numsStr || "—")}</div>
+        <div class="note">${items.length} ${items.length === 1 ? "número" : "números"}</div></td>
+      <td><strong>${fmt(j.monto_total)}</strong> ${esc(simbolo())}</td>
+      <td>${fmt(premioMostrar)} ${esc(simbolo())}</td>
+      <td><span class="pill ${esc(st)}">${esc(st)}</span></td>
+    </tr>`;
+  }).join("");
+}
+function verTicketDesdeHistorial(idx) {
+  const j = state.misJugadas[idx]; if (!j) return;
+  abrirTicketJugada(j, false);
+}
+function renderMisTickets() {
+  const cont = $("#listaMisTickets");
+  if (!state.misTicketsPiscina.length) { cont.innerHTML = `<div class="note">Sin tickets de piscina.</div>`; return; }
+  const porPiscina = new Map();
+  for (const t of state.misTicketsPiscina) {
+    const k = Number(t.piscina_id);
+    if (!porPiscina.has(k)) porPiscina.set(k, []);
+    porPiscina.get(k).push(t);
+  }
+  cont.innerHTML = [...porPiscina.entries()].map(([pid, tickets]) => {
+    const p = state.piscinas.find(x => Number(x.id) === pid);
+    const nombre = p ? p.nombre : `Piscina #${pid}`;
+    const color = p?.color || "#f59e0b";
+    const estado = p?.estado || "?";
+    return `
+      <div class="card" style="border-left:4px solid ${esc(color)};">
+        <div class="row" style="margin-bottom:6px;">
+          <div style="font-weight:900;">${esc(nombre)}</div>
+          <span class="pill ${esc(String(estado).toLowerCase())}">${esc(estado)}</span>
+        </div>
+        <div class="note">${tickets.length} ticket(s)</div>
+        <div class="table-box" style="margin-top:8px;">
+          <table>
+            <thead><tr><th>#Ticket</th><th>Estado</th><th>Premio</th></tr></thead>
+            <tbody>
+              ${tickets.map(t => {
+                const est = String(t.estado || "").toLowerCase();
+                const premio = Number(t.pago_real || 0);
+                return `<tr>
+                  <td><span class="nums-cell-summary">${esc(t.numero_ticket)}</span></td>
+                  <td><span class="pill ${est === "ganador" ? "ganador" : est === "perdido" ? "perdido" : "vendido"}">${esc(t.estado)}</span></td>
+                  <td>${premio > 0 ? `<b style="color:var(--green)">+${fmt(premio)} ${esc(simbolo())}</b>` : `<span class="note">—</span>`}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* ============ TICKET ============ */
+function abrirTicketJugada(jugadaObj, esRecienCreada = false) {
+  const e = state.eventos.find(x => Number(x.id) === Number(jugadaObj.evento_id));
+  const eventoNombre = e ? `${tituloEvento(e)} (#${e.id})` : `Evento #${jugadaObj.evento_id}`;
+  const items = Array.isArray(jugadaObj.items) && jugadaObj.items.length
+    ? jugadaObj.items : [{ numero: String(jugadaObj.numero || "—"), monto: Number(jugadaObj.monto_total || 0), premioPot: Number(jugadaObj.pago_potencial || 0) }];
+  const st = String(jugadaObj.estado || "pendiente").toLowerCase();
+  const premioMostrar = st === "ganada" ? (jugadaObj.pago_real || jugadaObj.pago_potencial || 0) : (jugadaObj.pago_potencial || jugadaObj.pago_real || 0);
+  $("#tkModalTitulo").textContent = esRecienCreada ? "🎟️ Jugada Aplicada" : "🧾 Ticket de Jugada";
+  if (esRecienCreada) { $("#tkAvisoBanner").textContent = "Jugada completa. Ver en Mis jugadas."; show($("#tkAvisoBanner")); }
+  else { $("#tkAvisoBanner").textContent = ""; hide($("#tkAvisoBanner")); }
+  $("#tk-subestado").textContent = eventoNombre;
+  $("#tk-cant-nums").textContent = String(items.length);
+  $("#tk-big-nums-grid").innerHTML = items.map(it => `<div class="big-num-chip"><span class="bn">${esc(it.numero)}</span><span class="bm">${fmt(it.monto)} ${simbolo()}</span></div>`).join("");
+  $("#tk-jug-fecha").textContent = fmtFechaHora(jugadaObj.creada_en);
+  $("#tk-jug-sorteo").textContent = eventoNombre;
+  $("#tk-jug-usuario").textContent = state.user?.username || `ID #${state.userId}`;
+  $("#tk-jug-monto").textContent = `${fmt(jugadaObj.monto_total)} ${simbolo()}`;
+  $("#tk-jug-premio").textContent = `${fmt(premioMostrar)} ${simbolo()}`;
+  $("#tk-jug-estado").textContent = st.toUpperCase();
+  show($("#modalTicketJugada"));
+}
+function cerrarModalTicket() { hide($("#modalTicketJugada")); }
+
+/* ============ CONFIRMAR JUGADA ============ */
+async function confirmarJugadasLote() {
+  const evento_id = Number(state.eventoActivoId);
+  const e = state.eventos.find(x => Number(x.id) === evento_id);
+  if (!e || !evento_id) return;
+  const validas = state.seleccion.filter(x => /^\d{2}$/.test(x.numero) && Number(x.precio) > 0);
+  if (!validas.length) return toast("Selecciona números y ponles precio", "error");
+  const cfg = getCfgEvento(e);
+  const btn = $("#btnConfirmarJugada");
+  btn.disabled = true;
+  $("#playMsg").textContent = "Enviando jugada..."; $("#playMsg").className = "msg";
+  try {
+    let ultimoSaldo = state.user?.tokens;
+    const ahoraIso = new Date().toISOString();
+    const itemsJugada = []; let totalGastado = 0, totalPremioPot = 0;
+    for (const item of validas) {
+      const res = await postJson(`${CFG.WORKER_BOLITA}/api/evento/jugar`, {
+        usuario_id: String(state.userId), evento_id, modalidad: "fijo",
+        tipo_entrada: "numero", numero: item.numero, monto_unitario: Number(item.precio)
+      });
+      if (res.nuevo_saldo !== undefined) ultimoSaldo = Number(res.nuevo_saldo);
+      else if (typeof ultimoSaldo === "number") ultimoSaldo = Number((ultimoSaldo - Number(item.precio)).toFixed(2));
+      const { multiplicador } = aplicarLimitadosANumero(evento_id, item.numero);
+      const mult = multiplicador != null ? multiplicador : cfg.pago_fijo;
+      const montoNum = Number(item.precio);
+      const pagoPot = Number((montoNum * mult).toFixed(2));
+      itemsJugada.push({ numero: item.numero, monto: montoNum, premioPot: pagoPot });
+      totalGastado = Number((totalGastado + montoNum).toFixed(2));
+      totalPremioPot = Number((totalPremioPot + pagoPot).toFixed(2));
+      if (!state.jugadasPorEvento[evento_id]) state.jugadasPorEvento[evento_id] = [];
+      state.jugadasPorEvento[evento_id].push({ evento_id, modalidad: "fijo", tipo_entrada: "numero", numero: item.numero, monto_total: montoNum });
+    }
+    const jugadaAgrupada = {
+      jugadaId: `jug_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      evento_id, creada_en: ahoraIso, items: itemsJugada,
+      monto_total: totalGastado, pago_potencial: totalPremioPot, pago_real: 0, estado: "pendiente"
+    };
+    state.misJugadas = [jugadaAgrupada, ...state.misJugadas];
+    if (state.user && ultimoSaldo !== undefined) state.user.tokens = Number(ultimoSaldo);
+    state.seleccion = [];
+    persistirCacheUsuario(); renderAll("Caché local actualizada");
+    renderTablerosYLista(); $("#playMsg").textContent = "";
+    abrirTicketJugada(jugadaAgrupada, true);
+  } catch (err) {
+    $("#playMsg").textContent = err.message; $("#playMsg").className = "msg error"; toast(err.message, "error");
+  } finally { btn.disabled = false; }
+}
+
+/* ============ AUTH ============ */
+$$(".tab").forEach(t => t.onclick = () => {
+  const isLogin = t.dataset.tab === "login";
+  $$(".tab").forEach(x => x.classList.toggle("active", x === t));
+  $("#form-login").classList.toggle("hidden", !isLogin);
+  $("#form-register").classList.toggle("hidden", isLogin);
+});
+$$("[data-pw-toggle]").forEach(btn => btn.onclick = () => {
+  const inp = btn.previousElementSibling;
+  inp.type = inp.type === "password" ? "text" : "password";
+});
+$("#form-login").onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target); const msg = $("#msg-login");
+  msg.textContent = "Entrando..."; msg.className = "msg";
+  try {
+    const data = await postJson(`${CFG.WORKER_AUTH}/auth/login`, { username: fd.get("username"), password: fd.get("password") });
+    cache.clearSessionData(); state.token = data.token; localStorage.setItem("cf_token", data.token);
+    const p = decodeJwt(data.token);
+    state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+    if (!Number.isInteger(state.userId)) throw new Error("Token inválido");
+    await entrarApp();
+  } catch (err) { msg.textContent = err.message; msg.className = "msg error"; }
+};
+$("#form-register").onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target); const msg = $("#msg-register");
+  if (fd.get("password") !== fd.get("password2")) { msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return; }
+  const secret = String(fd.get("recovery_secret") || "").trim();
+  if (secret.length < 4) { msg.textContent = "La palabra secreta debe tener ≥4 caracteres"; msg.className = "msg error"; return; }
+  msg.textContent = "Creando cuenta..."; msg.className = "msg";
+  try {
+    const recovery_secret_hash = await hashSecretWord(secret);
+    const data = await postJson(`${CFG.WORKER_AUTH}/auth/register`, {
+      username: fd.get("username"), password: fd.get("password"), phone: fd.get("phone"),
+      recovery_secret_hash, referral_code: fd.get("referral_code") || null
+    });
+    cache.clearSessionData(); state.token = data.token; localStorage.setItem("cf_token", data.token);
+    state.userId = Number(data.user?.id ?? decodeJwt(data.token)?.sub);
+    if (!Number.isInteger(state.userId)) throw new Error("Registro sin ID válido");
+    await entrarApp();
+  } catch (err) { msg.textContent = err.message; msg.className = "msg error"; }
+};
+$("#btn-open-forgot").onclick = () => {
+  state.recoveryContext = null;
+  $("#forgot-username").value = $("#form-login input[name='username']").value.trim();
+  $("#forgot-secret").value = ""; $("#forgot-new-pw1").value = ""; $("#forgot-new-pw2").value = "";
+  $("#msg-forgot-1").textContent = ""; $("#msg-forgot-2").textContent = "";
+  show($("#form-forgot-verify")); hide($("#form-forgot-reset")); show($("#modal-forgot"));
+};
+$("#form-forgot-verify").onsubmit = async e => {
+  e.preventDefault();
+  const username = $("#forgot-username").value.trim();
+  const secret = $("#forgot-secret").value.trim();
+  const msg = $("#msg-forgot-1"); msg.textContent = "Verificando..."; msg.className = "msg";
+  try {
+    const recovery_secret_hash = await hashSecretWord(secret);
+    await postJson(`${CFG.WORKER_AUTH}/auth/verify-recovery`, { username, recovery_secret_hash });
+    state.recoveryContext = { username, recovery_secret_hash };
+    $("#forgot-verified-user").textContent = username;
+    hide($("#form-forgot-verify")); show($("#form-forgot-reset"));
+  } catch (err) { msg.textContent = err.message; msg.className = "msg error"; }
+};
+$("#form-forgot-reset").onsubmit = async e => {
+  e.preventDefault();
+  if (!state.recoveryContext) return;
+  const pw1 = $("#forgot-new-pw1").value; const pw2 = $("#forgot-new-pw2").value;
+  const msg = $("#msg-forgot-2");
+  if (pw1 !== pw2) { msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return; }
+  msg.textContent = "Guardando..."; msg.className = "msg";
+  try {
+    await postJson(`${CFG.WORKER_AUTH}/auth/reset-password`, {
+      username: state.recoveryContext.username,
+      recovery_secret_hash: state.recoveryContext.recovery_secret_hash,
+      new_password: pw1
+    });
+    toast("Contraseña actualizada", "ok");
+    $("#form-login input[name='username']").value = state.recoveryContext.username;
+    $("#form-login input[name='password']").value = "";
+    hide($("#modal-forgot"));
+  } catch (err) { msg.textContent = err.message; msg.className = "msg error"; }
+};
+$$("[data-close]").forEach(b => b.onclick = () => b.closest(".modal-backdrop").classList.add("hidden"));
+$$(".modal-backdrop").forEach(bd => bd.onclick = e => { if (e.target === bd) bd.classList.add("hidden"); });
+function logout() {
+  localStorage.removeItem("cf_token"); cache.clearSessionData();
+  state.token = ""; state.userId = null;
+  hide($("#app")); show($("#auth-screen"));
+}
+$("#nav-logout").onclick = logout;
+async function entrarApp() {
+  hide($("#auth-screen")); show($("#app"));
+  if (cargarCacheUsuario(false)) renderAll("Cargado desde caché (TTL 1h)");
+  else await cargarDesdeBD(false);
+}
+(async function init() {
+  if (!state.token || isJwtExpired(state.token)) {
+    if (state.token) localStorage.removeItem("cf_token");
+    return;
+  }
+  const p = decodeJwt(state.token);
+  state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+  if (!Number.isInteger(state.userId)) return logout();
+  await entrarApp();
+})();
+</script>
+</body>
+</html>

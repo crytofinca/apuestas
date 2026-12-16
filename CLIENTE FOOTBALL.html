@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#120a24" />
+<title>Bet Asere — Deportes</title>
+<style>
+  :root{
+    --bg:#090711; --bg-2:#0f0b1d; --panel:#151028; --panel-2:#0c0918; --panel-3:#1e1738;
+    --sb-purple:#3b1678; --sb-purple-2:#5b21b6; --sb-accent:#a855f7; --sb-accent-2:#9333ea;
+    --border:#281e47; --border-2:#3b2c66;
+    --text:#f3efff; --muted:#9c8ec2; --muted-2:#6c5e91;
+    --gold:#f5b727; --gold-2:#d99b16; --purple-bright:#c084fc; --green:#22c55e;
+    --red:#ef4444; --blue:#38bdf8; --warn:#f59e0b;
+    --radius:12px; --radius-sm:8px; --radius-lg:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+    min-height:100%;overflow-x:hidden}
+  body{overflow-y:auto;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  a{color:var(--gold);text-decoration:none}
+  .hidden{display:none !important}
+
+  /* AUTH (idéntico al Casino) */
+  #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background:
+      radial-gradient(900px 420px at 50% -8%,rgba(168,85,247,.2),transparent 62%),
+      radial-gradient(700px 360px at 85% 15%,rgba(245,183,39,.11),transparent 60%),
+      var(--bg)}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--sb-accent),var(--gold))}
+  .auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
+  .auth-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 14px var(--sb-accent)}
+  .auth-logo span{font-weight:900;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:var(--purple-bright)}
+  .auth-title{text-align:center;font-size:24px;font-weight:900;margin:6px 0 4px;letter-spacing:-.4px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:13px;transition:.18s}
+  .tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.22)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);outline:none;transition:.18s}
+  .field input:focus,.field textarea:focus{border-color:var(--sb-accent);background:var(--panel-3)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:46px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+    background:transparent;color:var(--muted);font-size:16px}
+  .pw-toggle:active{background:var(--panel-3)}
+  .btn{width:100%;padding:13px 14px;border-radius:10px;font-weight:900;font-size:14px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    transition:.15s;border:1px solid rgba(245,183,39,.45);letter-spacing:.2px}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-secondary{background:var(--panel-3);color:var(--text);border:1px solid var(--border-2)}
+  .btn-purple{background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;border:1px solid rgba(192,132,252,.45)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:1px solid rgba(74,222,128,.45);box-shadow:0 4px 12px rgba(34,197,94,.3)}
+  .btn-green:active{transform:scale(.98);background:linear-gradient(180deg,#16a34a,#15803d)}
+  .btn-danger{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.42)}
+  .btn-danger-solid{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff}
+  .btn-blue{background:rgba(56,189,248,.14);color:var(--blue);border:1px solid rgba(56,189,248,.3)}
+  .btn-sm{padding:9px 12px;font-size:12px;width:auto;border-radius:8px}
+  .msg{margin-top:10px;font-size:13px;text-align:center;min-height:18px;line-height:1.4}
+  .msg.error{color:#fca5a5}
+  .msg.ok{color:#d8b4fe}
+
+  /* APP SHELL */
+  #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+  
+  /* TOPBAR (idéntico al Casino) */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 14px;
+    padding-top:calc(8px + var(--safe-top));
+    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
+    border-bottom:2px solid var(--sb-purple-2);
+    position:sticky;top:0;z-index:30;flex-shrink:0;
+    min-height:56px;
+  }
+  
+  .brand-left{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .brand-badge{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;
+    font-size:15px;flex-shrink:0;box-shadow:0 2px 12px rgba(168,85,247,.32)}
+  .brand img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0}
+  
+  .brand-center{flex:1;text-align:center;min-width:0;padding:0 4px}
+  .brand-name{font-weight:900;font-size:15px;letter-spacing:.3px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;color:#fff;display:block}
+
+  .user-info{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .user-chip{display:flex;align-items:center;gap:6px;background:var(--panel-2);
+    border:1px solid var(--border-2);border-radius:10px;padding:4px 8px;transition:.15s}
+  .user-chip:active{background:var(--panel-3)}
+  .avatar{width:24px;height:24px;border-radius:6px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
+    font-weight:900;color:#140f00;font-size:11px;flex-shrink:0}
+  .user-meta{display:flex;flex-direction:column;min-width:0;line-height:1.15;text-align:left}
+  .user-meta .uname{font-weight:700;font-size:10px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:60px}
+  
+  .balance-pill{background:rgba(168,85,247,.15);border:1px solid rgba(192,132,252,.3);
+    padding:4px 8px;border-radius:8px;display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .balance-pill span{font-weight:900;font-size:13px;color:var(--purple-bright);white-space:nowrap}
+  .balance-pill .sym{font-size:10px;color:var(--gold)}
+
+  .logout-top-btn{display:inline-flex;align-items:center;justify-content:center;
+    padding:7px 8px;border-radius:9px;
+    background:rgba(255,255,255,.06);border:1px solid var(--border-2);color:var(--muted);
+    font-size:14px;flex-shrink:0;transition:.15s}
+  .logout-top-btn:hover{color:#fff;border-color:var(--sb-accent);background:rgba(168,85,247,.14)}
+
+  /* CONTENIDO */
+  main.content{width:100%;max-width:760px;margin:0 auto;flex:1;min-width:0;
+    padding:14px 12px calc(22px + var(--safe-bottom));overflow-x:hidden}
+
+  /* NAVEGACIÓN DE 3 PESTAÑAS */
+  .nav-3{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel-2);
+    padding:4px;border-radius:10px;border:1px solid var(--border);width:100%;margin-bottom:10px
+  }
+  .nav-3 button{padding:9px 6px;border-radius:7px;font-size:11.5px;font-weight:800;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;transition:.15s}
+  .nav-3 button.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.25)}
+
+  .sub-controls{display:flex;flex-direction:column;gap:7px;width:100%;min-width:0;margin-bottom:10px}
+  .bar-mini{display:flex;align-items:center;justify-content:space-between;gap:6px;
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;min-width:0}
+  .bar-mini .txt{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+
+  .filters-2{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;min-width:0}
+  .filters-2 select{padding:9px 10px;font-size:12.5px;border-radius:8px;background:var(--panel);
+    border:1px solid var(--border);color:var(--text);min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
+
+  /* ACORDEÓN DE PAÍSES */
+  .acc-list{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}
+  .acc-item{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-sm);min-width:0}
+  .acc-item.open{border-color:var(--sb-accent)}
+  .acc-head{width:100%;background:var(--panel-2);padding:10px 12px;display:flex;align-items:center;
+    justify-content:space-between;gap:8px;font-weight:800;font-size:12.5px;text-align:left;border-radius:var(--radius-sm);min-width:0}
+  .acc-title{color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .acc-meta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .acc-badge{background:rgba(168,85,247,.18);color:var(--purple-bright);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:900}
+  .acc-arr{font-size:11px;color:var(--muted);transition:transform .14s}
+  .acc-item.open .acc-arr{transform:rotate(90deg);color:var(--gold)}
+  .acc-body{display:none;padding:8px;flex-direction:column;gap:8px;background:rgba(0,0,0,.2);min-width:0}
+  .acc-item.open .acc-body{display:flex}
+
+  /* CUPÓN / PARTIDO */
+  .ev-card{background:var(--panel-3);border:1px solid var(--border-2);border-radius:9px;padding:10px;
+    display:flex;flex-direction:column;gap:8px;min-width:0}
+  .ev-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-width:0}
+  .ev-league{font-size:10.5px;color:var(--purple-bright);font-weight:800;text-transform:uppercase;letter-spacing:.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev-teams{font-size:13px;font-weight:800;line-height:1.25;word-break:break-word;color:#fff}
+  .ev-time{font-size:10.5px;color:var(--muted)}
+  .ev-tag{font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;
+    background:rgba(168,85,247,.2);color:var(--purple-bright);white-space:nowrap;flex-shrink:0}
+
+  .market-3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;min-width:0}
+  .m-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:8px 6px;
+    display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;transition:.12s}
+  .m-btn:hover:not(:disabled){border-color:var(--gold);background:var(--panel-3)}
+  .m-btn:disabled{opacity:.35;cursor:not-allowed}
+  .m-btn .sel{color:var(--muted);font-weight:800;font-size:11px;flex-shrink:0}
+  .m-btn .odd{color:var(--gold);font-weight:900;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* RESULTADOS Y MIS APUESTAS */
+  .res-row,.bet-row{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;width:100%;margin-bottom:6px}
+  .bet-row{cursor:pointer;transition:.12s}
+  .bet-row:active{background:var(--panel-2);border-color:var(--border-gold)}
+  .res-main,.bet-main{min-width:0;flex:1}
+  .res-teams,.bet-teams{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .res-sub,.bet-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res-score{background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.4);color:var(--purple-bright);
+    border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:900;white-space:nowrap;flex-shrink:0}
+  .bet-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+  .bet-gain{font-size:12px;font-weight:900;color:var(--green);white-space:nowrap}
+  .bet-gain.muted{color:var(--muted)}
+  .bet-st-mini{font-size:10px;font-weight:800;text-transform:uppercase;padding:1px 6px;border-radius:999px;white-space:nowrap}
+  .st-pendiente{background:rgba(245,183,39,.18);color:var(--gold)}
+  .st-ganada{background:rgba(34,197,94,.16);color:#86efac}
+  .st-perdida{background:rgba(239,68,68,.15);color:#fca5a5}
+  .st-revocada,.st-reembolsada{background:rgba(56,189,248,.16);color:#7dd3fc}
+
+  .empty{text-align:center;padding:22px 12px;color:var(--muted);font-size:12.5px;
+    background:var(--panel);border:1px dashed var(--border);border-radius:9px}
+
+  /* MODALES */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;
+    z-index:60;padding:16px;overflow:hidden;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:11px;
+    max-height:88dvh;overflow-y:auto;overflow-x:hidden;font-size:14px;box-shadow:var(--shadow)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px}
+  .modal-head h3{margin:0;font-size:16.5px;font-weight:900;color:var(--gold)}
+  .modal-x{width:32px;height:32px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);font-size:17px;flex-shrink:0}
+  .box-info{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;
+    font-size:14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .box-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
+  .box-row > span{color:var(--muted);flex-shrink:0}
+  .box-row > strong{text-align:right;word-break:break-word;min-width:0}
+  .modal .field label{font-size:13px}
+  .modal .btn{padding:12px 14px;font-size:15px}
+  .quick-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .quick-4 button{padding:9px 4px;font-size:13px}
+
+  .toasts{position:fixed;bottom:calc(16px + var(--safe-bottom));left:50%;transform:translateX(-50%);
+    z-index:90;display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);max-width:360px;pointer-events:none}
+  .toast{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:12px 16px;
+    font-size:13px;font-weight:700;text-align:center;word-break:break-word;box-shadow:var(--shadow);
+    animation:toastIn .25s ease}
+  .toast.ok{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+  .toast.err{border-color:rgba(239,68,68,.55);color:#fca5a5}
+  @keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- AUTH (idéntico al Casino) -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="dot"></span><span id="brand-auth-name">Bet Asere</span></div>
+    <h1 class="auth-title">Bienvenido</h1>
+    <p class="auth-sub">Ingresa o crea tu cuenta para apostar</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Entrar</button>
+      <button class="tab" data-tab="register">Registrarme</button>
+    </div>
+
+    <form id="form-login">
+      <div class="field"><label>Usuario</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+      <div class="msg" id="msg-login"></div>
+    </form>
+
+    <form id="form-register" class="hidden">
+      <div class="field"><label>Usuario (≥3 caracteres)</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña (≥6 caracteres)</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Repetir contraseña</label>
+        <div class="pw-wrap">
+          <input name="password2" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field"><label>Teléfono (obligatorio)</label><input name="phone" type="tel" placeholder="+53 5XXXXXXX" required /></div>
+      <div class="field"><label>Tarjeta (opcional, 12-19 dígitos)</label><input name="card_number" type="text" inputmode="numeric" placeholder="Opcional" /></div>
+      <div class="field"><label>Código de referido (opcional)</label><input name="referral_code" placeholder="Ej: ABC12345" /></div>
+      <button class="btn" type="submit">Crear cuenta</button>
+      <div class="msg" id="msg-register"></div>
+    </form>
+  </div>
+</div>
+
+<!-- APP DE APUESTAS -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand-left">
+      <img id="brand-logo" class="hidden" alt="" />
+      <span id="brand-badge" class="brand-badge">⚽</span>
+    </div>
+    <div class="brand-center">
+      <span id="brand-name" class="brand-name">Bet Asere · Deportes</span>
+    </div>
+    <div class="user-info">
+      <button class="user-chip" id="btn-user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta">
+          <span class="uname" id="top-username">—</span>
+        </div>
+      </button>
+      <div class="balance-pill">
+        <span id="top-balance">0</span>
+        <span class="sym" id="top-sym">Rc</span>
+      </div>
+      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav class="nav-3" id="main-nav">
+      <button class="active" data-v="abiertos">⚽ Abiertos (<span id="cnt-open">0</span>)</button>
+      <button data-v="resultados">📋 Resultados (<span id="cnt-res">0</span>)</button>
+      <button data-v="apuestas">🎟 Jugadas (<span id="cnt-bets">0</span>)</button>
+    </nav>
+
+    <div id="sub-abiertos" class="sub-controls">
+      <div class="bar-mini">
+        <span class="txt" id="open-info">Cargando partidos abiertos…</span>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button class="btn btn-secondary btn-sm" id="btn-toggle-paises">▾ Países</button>
+          <button class="btn btn-blue btn-sm" id="btn-reload">↻</button>
+        </div>
+      </div>
+
+      <div class="filters-2">
+        <select id="sel-pais"><option value="">Todos los países</option></select>
+        <select id="sel-liga"><option value="">Todas las ligas</option></select>
+      </div>
+    </div>
+
+    <div id="sub-resultados" class="sub-controls hidden">
+      <div class="bar-mini">
+        <span class="txt">Marcadores y partidos cerrados</span>
+        <button class="btn btn-blue btn-sm" id="btn-reload-res">↻</button>
+      </div>
+    </div>
+
+    <div id="sub-apuestas" class="sub-controls hidden">
+      <div class="bar-mini">
+        <span class="txt">Toca una jugada para ver detalles o revocar</span>
+        <button class="btn btn-blue btn-sm" id="btn-reload-bets">↻</button>
+      </div>
+    </div>
+
+    <div id="pane-abiertos">
+      <div class="acc-list" id="open-list"></div>
+    </div>
+    <div id="pane-resultados" class="hidden">
+      <div id="results-list"></div>
+    </div>
+    <div id="pane-apuestas" class="hidden">
+      <div id="bets-list"></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL CONFIRMAR APUESTA -->
+<div class="modal-bg hidden" id="modal-bet">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🎟 Apostar</h3>
+      <button class="modal-x" data-close>×</button>
+    </div>
+    <div class="box-info" id="bet-summary"></div>
+    <div class="field" style="margin-bottom:0">
+      <label>Monto (<span id="bet-sym">Rc</span>)</label>
+      <input id="bet-monto" type="number" min="1" step="any" inputmode="decimal" placeholder="0" />
+    </div>
+    <div class="quick-4">
+      <button type="button" class="btn btn-secondary btn-sm" data-q="10">10</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-q="25">25</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-q="100">100</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-q="max">MAX</button>
+    </div>
+    <div class="box-info">
+      <div class="box-row"><span>Saldo disponible:</span><strong id="bet-bal">0</strong></div>
+      <div class="box-row"><span>Cuota:</span><strong id="bet-cuota" style="color:var(--gold)">1.00</strong></div>
+      <div class="box-row"><span>Pago posible:</span><strong id="bet-pago" style="color:var(--green)">0</strong></div>
+    </div>
+    <button class="btn btn-green" id="btn-send-bet">Confirmar apuesta</button>
+    <div class="msg" id="msg-bet"></div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE Y REVOCAR -->
+<div class="modal-bg hidden" id="modal-bet-detail">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📄 Detalle de jugada</h3>
+      <button class="modal-x" data-close>×</button>
+    </div>
+    <div class="box-info" id="detail-bet-body"></div>
+    <div class="box-info hidden" id="detail-revoke-box"></div>
+    <button class="btn btn-danger-solid hidden" id="btn-detail-revoke">Revocar apuesta</button>
+    <div class="msg" id="msg-detail-revoke"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ===== SOUND ENGINE ===== */
+const SoundLibrary = (() => {
+  let audioCtx = null;
+  function init() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function osc(freq, type, duration, startTime, gainValue = 0.2, freqEnd = null) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, startTime);
+    if (freqEnd !== null) o.frequency.exponentialRampToValueAtTime(freqEnd, startTime + duration);
+    g.gain.setValueAtTime(gainValue, startTime);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(startTime); o.stop(startTime + duration);
+  }
+  const sounds = {
+    click() { const now = audioCtx.currentTime; osc(1200, 'sine', 0.05, now, 0.1, 800); },
+    pop() { const now = audioCtx.currentTime; osc(300, 'sine', 0.08, now, 0.15, 600); },
+    success() {
+      const now = audioCtx.currentTime;
+      osc(523.25, 'sine', 0.1, now, 0.15);
+      osc(659.25, 'sine', 0.1, now + 0.1, 0.15);
+      osc(783.99, 'sine', 0.15, now + 0.2, 0.2);
+    }
+  };
+  function play(name) { try { init(); const fn = sounds[name]; if (fn) fn(); } catch(e){} }
+  return { play };
+})();
+
+function attachClickSounds() {
+  const allButtons = document.querySelectorAll("button");
+  allButtons.forEach(btn => {
+    if (btn.dataset.soundAttached) return;
+    btn.dataset.soundAttached = "true";
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("btn-green") || btn.classList.contains("btn-purple") || btn.classList.contains("btn")) {
+        SoundLibrary.play("pop");
+      } else {
+        SoundLibrary.play("click");
+      }
+      if (!btn.classList.contains("modal-x") && !btn.classList.contains("pw-toggle") && !btn.classList.contains("tab") && !btn.classList.contains("nav-3")) {
+        if (btn.disabled) return;
+        const orig = btn.disabled;
+        btn.disabled = true;
+        setTimeout(() => { if (!btn.dataset.keepDisabled) btn.disabled = orig; }, 600);
+      }
+    });
+  });
+}
+
+const CFG = {
+  WORKER_AUTH:     "https://registro.crytofinca.workers.dev",
+  WORKER_PAY:      "https://pagos.crytofinca.workers.dev",
+  WORKER_PARTIDOS: "https://casino.crytofinca.workers.dev",
+  TURSO_URL:       "https://cryptofinca-cryptofinca.aws-us-east-1.turso.io",
+  TURSO_TOKEN:     "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY0NjE3MTYsImlkIjoiMDFhMjMyNjUtMzQwMS03MmRlLTkzNDYtMzJlYzg5OGRiNDY4Iiwia2lkIjoiMnhncDM3WTNOejliRVBuRDhyNVlvaGJ1T1huLVp2YmEyZklGUVJDbGdrMCIsInJpZCI6ImY5MmFjMmIzLTQzNzgtNDZmOS1iNmFkLTc5N2VhMGE1MTA2ZiJ9.RdAmrC-JkC9fuBpdhmHWJSS60B7h7l4EKUAqZxCNK0vGDAKCiUaQ-4R4b7_moMfDeSPmoPtX-yHLlhtaA0sEAg",
+  SUPABASE_URL:    "https://msyawxxbswqibbjsluzk.supabase.co/rest/v1",
+  SUPABASE_ANON:   "sb_publishable__odMLYvStmOs7Gwo2GqJIQ_Ev9m7-Vq",
+};
+
+/* TTL unificado a 15 minutos */
+const TTL = { 
+  STATIC: 24 * 3600 * 1000, 
+  USER: 15 * 60 * 1000, 
+  MATCHES: 15 * 60 * 1000,
+  BETS: 15 * 60 * 1000
+};
+
+const cache = {
+  get(key, ttl = TTL.USER) {
+    try {
+      const raw = localStorage.getItem("cf_" + key);
+      if (!raw) return null;
+      const { d, t } = JSON.parse(raw);
+      return (Date.now() - t <= ttl) ? d : null;
+    } catch { return null; }
+  },
+  getAny(key) {
+    try { return JSON.parse(localStorage.getItem("cf_" + key) || "null")?.d ?? null; }
+    catch { return null; }
+  },
+  set(key, d) {
+    try { localStorage.setItem("cf_" + key, JSON.stringify({ d, t: Date.now() })); } catch {}
+  },
+  clearSessionData() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("cf_user_") || k.startsWith("cf_hist_") || k.startsWith("cf_trans_") || k.startsWith("cf_refs_") || k.startsWith("cf_sports_")) {
+        localStorage.removeItem(k);
+      }
+    });
+  },
+};
+
+const state = {
+  token: localStorage.getItem("cf_token") || "",
+  userId: null,
+  user: null,
+  economy: null,
+  branding: null,
+  openMatches: [],
+  pastMatches: [],
+  myBets: [],
+  pendingBet: null,
+  selectedBetDetail: null,
+  openCountries: new Set(),
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const show = el => el?.classList.remove("hidden");
+const hide = el => el?.classList.add("hidden");
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function parseNum(v){
+  if(typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if(v === null || v === undefined) return 0;
+  const cleaned = String(v).trim().replace(/\s+/g,"");
+  if(/^\d{1,3}(\.\d{3})+$/.test(cleaned)){
+    const n = Number(cleaned.replace(/\./g,""));
+    return Number.isFinite(n) ? n : 0;
+  }
+  const n = Number(cleaned.replace(/,/g,"."));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function round2(n){ return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function fmt(n){
+  const num = parseNum(n);
+  return num.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+}
+
+function extraerSaldo(obj){
+  if(!obj || typeof obj !== "object") return null;
+  const vals = [
+    obj.nuevoSaldo, obj.nuevo_saldo, obj.new_balance, obj.saldo, obj.tokens, obj.balance,
+    obj.user?.tokens, obj.user?.saldo, obj.usuario?.tokens, obj.usuario?.saldo,
+    obj.wallet?.tokens, obj.wallet?.saldo,
+  ];
+  for(const v of vals){
+    if(v !== undefined && v !== null && String(v).trim() !== ""){
+      const num = parseNum(v);
+      if(Number.isFinite(num)) return num;
+    }
+  }
+  return null;
+}
+
+function toast(msg, err=false){
+  const el = document.createElement("div");
+  el.className = "toast " + (err ? "err" : "ok");
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+
+function decodeJwt(t){
+  try{
+    const p = t.split(".")[1];
+    return JSON.parse(atob((p + "=".repeat((4-(p.length%4))%4)).replace(/-/g,"+").replace(/_/g,"/")));
+  }catch{ return null; }
+}
+function isJwtExpired(t){
+  const p = decodeJwt(t);
+  return !p || Boolean(p.exp && Date.now() >= Number(p.exp)*1000);
+}
+
+function fmtCuba(iso){
+  const ms = Date.parse(String(iso||""));
+  if(!Number.isFinite(ms)) return "—";
+  const d = new Date(ms - 4*3600*1000);
+  const z = n => String(n).padStart(2,"0");
+  return `${z(d.getUTCDate())}/${z(d.getUTCMonth()+1)} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`;
+}
+
+function validOdd(v){
+  const n = parseNum(v);
+  return v !== null && v !== "" && Number.isFinite(n) && n > 1;
+}
+
+function isMatchOpenForBet(m){
+  const st = String(m.estado_efectivo || m.estado || "abierto").trim().toLowerCase();
+  if(["cerrado", "finalizado", "anulado", "cancelado", "suspendido"].includes(st)) return false;
+  return st === "abierto" || st === "";
+}
+
+function canRevokeBet(bet, match){
+  const est = String(bet?.estado || "pendiente").trim().toLowerCase();
+  if(est !== "pendiente") return false;
+  if(!match) return true;
+  if(!isMatchOpenForBet(match)) return false;
+  const cierreMs = Date.parse(String(match.cierre_apuestas || match.fecha || ""));
+  if(Number.isFinite(cierreMs) && Date.now() >= cierreMs) return false;
+  return true;
+}
+
+async function apiWorker(base, path, { method="POST", body=null, auth=true }={}){
+  const headers = { "Content-Type": "application/json" };
+  if(auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.ok === false){
+    const sErr = extraerSaldo(data);
+    if(sErr !== null && sErr > 0) setBalance(sErr);
+    throw new Error(data.error || data.message || data.detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+async function sbGet(path){
+  const res = await fetch(`${CFG.SUPABASE_URL}/${path}`, {
+    headers: { apikey: CFG.SUPABASE_ANON, Authorization: `Bearer ${CFG.SUPABASE_ANON}` },
+  });
+  if(!res.ok) throw new Error(`Supabase ${res.status}`);
+  return res.json();
+}
+
+async function tursoRead(sql, args=[]){
+  const res = await fetch(CFG.TURSO_URL + "/v2/pipeline", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${CFG.TURSO_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ requests: [{ type: "execute", stmt: { sql, args } }, { type: "close" }] }),
+  });
+  const data = await res.json();
+  const exec = data?.results?.[0];
+  if(!exec || exec.type === "error") throw new Error("Error Turso");
+  const cols = exec.response.result.cols.map(c=>c.name);
+  return exec.response.result.rows.map(row=>{
+    const obj = {};
+    row.forEach((cell,i)=>{ obj[cols[i]] = cell.type==="null" ? null : (cell.type==="integer"||cell.type==="float") ? Number(cell.value) : cell.value; });
+    return obj;
+  });
+}
+
+function setBalance(val){
+  const num = parseNum(val);
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: num };
+  else state.user.tokens = num;
+  if(state.userId) cache.set(`user_${state.userId}`, state.user);
+  renderUser();
+}
+
+async function loadBranding(force=false){
+  const c = !force && cache.get("branding", TTL.STATIC);
+  if(c){ state.branding = c; applyBranding(); return; }
+  try{
+    const rows = await sbGet("app_branding?id=eq.1&select=casino_name,logo_url,primary_color,accent_color");
+    state.branding = rows?.[0] || null;
+    cache.set("branding", state.branding);
+  }catch{ state.branding = cache.getAny("branding") || null; }
+  applyBranding();
+}
+
+function applyBranding(){
+  const b = state.branding || {};
+  const name = b.casino_name || "Bet Asere";
+  document.title = `${name} — Deportes`;
+  $("#brand-name").textContent = `${name} · Deportes`;
+  $("#brand-auth-name").textContent = name;
+  if(b.logo_url){ const img = $("#brand-logo"); img.src = b.logo_url; show(img); hide($("#brand-badge")); }
+}
+
+async function loadEconomy(force=false){
+  const c = !force && cache.get("economy", TTL.STATIC);
+  if(c){ state.economy = c; applyEconomy(); return; }
+  try{
+    const rows = await sbGet("economy_config?id=eq.1&select=token_symbol,bet_revoke_fee_pct");
+    state.economy = rows?.[0] || null;
+    cache.set("economy", state.economy);
+  }catch{ state.economy = cache.getAny("economy") || null; }
+  applyEconomy();
+}
+
+function applyEconomy(){
+  const sym = state.economy?.token_symbol || "Rc";
+  $("#top-sym").textContent = sym;
+  $("#bet-sym").textContent = sym;
+}
+
+async function loadUserFromTurso(force=false){
+  const key = `user_${state.userId}`;
+  const c = !force && cache.get(key, TTL.USER);
+  if(c){ state.user = c; renderUser(); return; }
+  try{
+    const rows = await tursoRead(
+      "SELECT id, username, phone, tokens, referral_code, card_number FROM users WHERE id = ? LIMIT 1",
+      [{ type: "integer", value: String(state.userId) }]
+    );
+    if(rows[0]){
+      rows[0].tokens = parseNum(rows[0].tokens);
+      state.user = rows[0];
+      cache.set(key, state.user);
+      renderUser();
+      return;
+    }
+  }catch{}
+  const fb = cache.getAny(key);
+  if(fb){ fb.tokens = parseNum(fb.tokens); state.user = fb; renderUser(); }
+}
+
+function renderUser(){
+  if(!state.user) return;
+  $("#top-username").textContent = state.user.username || "Jugador";
+  $("#avatar").textContent = (state.user.username || "?").slice(0,1).toUpperCase();
+  $("#top-balance").textContent = fmt(state.user.tokens);
+  if(!$("#modal-bet").classList.contains("hidden")){
+    const sym = state.economy?.token_symbol || "Rc";
+    $("#bet-bal").textContent = `${fmt(state.user.tokens)} ${sym}`;
+  }
+}
+
+/* CACHE LOCAL: 15 min. Si no expiró, no llama al Worker */
+async function loadResults(force=false){
+  if(!force){
+    const cr = cache.get("sports_results", TTL.MATCHES);
+    if(Array.isArray(cr)){
+      state.pastMatches = cr;
+      $("#cnt-res").textContent = state.pastMatches.length;
+      renderResults();
+      return;
+    }
+  }
+  try{
+    const data = await apiWorker(CFG.WORKER_PARTIDOS, "/api/resultados", { method:"GET", auth:false });
+    const list = extractMatchList(data);
+    state.pastMatches = list;
+    cache.set("sports_results", state.pastMatches);
+  }catch{
+    state.pastMatches = cache.getAny("sports_results") || [];
+  }
+  $("#cnt-res").textContent = state.pastMatches.length;
+  renderResults();
+}
+
+function extractMatchList(data){
+  if(Array.isArray(data)) return data;
+  if(Array.isArray(data?.partidos)) return data.partidos;
+  if(Array.isArray(data?.resultados)) return data.resultados;
+  if(Array.isArray(data?.matches)) return data.matches;
+  if(Array.isArray(data?.data)) return data.data;
+  return [];
+}
+
+/* CACHE LOCAL: 15 min. Si no expiró, no llama al Worker */
+async function loadMatches(force=false){
+  if(!force){
+    const c = cache.get("sports_open", TTL.MATCHES);
+    if(Array.isArray(c)){
+      state.openMatches = c.filter(isMatchOpenForBet);
+      refreshOpenViews();
+      await loadResults(false);
+      renderMyBets();
+      return;
+    }
+  }
+  let list = [];
+  try{
+    const data = await apiWorker(CFG.WORKER_PARTIDOS, "/api/partidos", { method:"GET", auth:false });
+    list = extractMatchList(data);
+  }catch{
+    list = cache.getAny("sports_open") || [];
+  }
+  state.openMatches = list.filter(isMatchOpenForBet);
+  cache.set("sports_open", state.openMatches);
+  refreshOpenViews();
+  await loadResults(force);
+  renderMyBets();
+}
+
+function refreshOpenViews(){
+  $("#cnt-open").textContent = state.openMatches.length;
+  populateFilters(state.openMatches);
+  renderOpenMatches(state.openMatches);
+}
+
+function populateFilters(openMatches){
+  const curPais = $("#sel-pais").value;
+  const curLiga = $("#sel-liga").value;
+  const paises = [...new Set(openMatches.map(m => String(m.pais || "General").trim() || "General"))].sort((a,b)=>a.localeCompare(b));
+  $("#sel-pais").innerHTML = `<option value="">Todos los países</option>` + paises.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  if(paises.includes(curPais)) $("#sel-pais").value = curPais;
+
+  const pSel = $("#sel-pais").value;
+  const ligas = [...new Set(openMatches
+    .filter(m => !pSel || (String(m.pais || "General").trim() || "General") === pSel)
+    .map(m => String(m.liga || "General").trim() || "General")
+  )].sort((a,b)=>a.localeCompare(b));
+  $("#sel-liga").innerHTML = `<option value="">Todas las ligas</option>` + ligas.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+  if(ligas.includes(curLiga)) $("#sel-liga").value = curLiga;
+}
+
+function renderOpenMatches(openMatches){
+  const pSel = $("#sel-pais").value;
+  const lSel = $("#sel-liga").value;
+  const list = openMatches.filter(m => {
+    const p = String(m.pais || "General").trim() || "General";
+    const l = String(m.liga || "General").trim() || "General";
+    return (!pSel || p === pSel) && (!lSel || l === lSel);
+  });
+
+  $("#open-info").textContent = `${list.length} partido(s) abierto(s)`;
+  const wrap = $("#open-list");
+  if(!list.length){
+    wrap.innerHTML = `<div class="empty">No hay partidos abiertos en este momento.</div>`;
+    return;
+  }
+
+  const map = new Map();
+  for(const m of list){
+    const p = String(m.pais || "General").trim() || "General";
+    if(!map.has(p)) map.set(p, []);
+    map.get(p).push(m);
+  }
+
+  const paises = [...map.keys()].sort((a,b)=>a.localeCompare(b));
+  wrap.innerHTML = paises.map(pais => {
+    const items = map.get(pais);
+    const isOpen = state.openCountries.has(pais) || Boolean(pSel);
+    const cards = items.map(m => {
+      const has1 = validOdd(m.cuota_local);
+      const hasX = validOdd(m.cuota_empate);
+      const has2 = validOdd(m.cuota_visitante);
+      const c1 = parseNum(m.cuota_local);
+      const cx = parseNum(m.cuota_empate);
+      const c2 = parseNum(m.cuota_visitante);
+      return `
+        <div class="ev-card">
+          <div class="ev-top">
+            <div style="min-width:0;flex:1">
+              <div class="ev-league">${esc(m.liga || "General")}</div>
+              <div class="ev-teams">${esc(m.local)} vs ${esc(m.visitante)}</div>
+              <div class="ev-time">${esc(fmtCuba(m.fecha))} UTC-4</div>
+            </div>
+            <span class="ev-tag">ABIERTO</span>
+          </div>
+          <div class="market-3">
+            <button type="button" class="m-btn" ${has1 ? `onclick="openBet(${m.id},'local',${c1})"` : "disabled"}>
+              <span class="sel">1</span><span class="odd">${has1 ? c1.toFixed(2) : "—"}</span>
+            </button>
+            <button type="button" class="m-btn" ${hasX ? `onclick="openBet(${m.id},'empate',${cx})"` : "disabled"}>
+              <span class="sel">X</span><span class="odd">${hasX ? cx.toFixed(2) : "—"}</span>
+            </button>
+            <button type="button" class="m-btn" ${has2 ? `onclick="openBet(${m.id},'visitante',${c2})"` : "disabled"}>
+              <span class="sel">2</span><span class="odd">${has2 ? c2.toFixed(2) : "—"}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="acc-item ${isOpen?"open":""}" data-pais="${esc(pais)}">
+        <button type="button" class="acc-head">
+          <span class="acc-title">🌍 ${esc(pais)}</span>
+          <span class="acc-meta"><span class="acc-badge">${items.length}</span><span class="acc-arr">▸</span></span>
+        </button>
+        <div class="acc-body">${cards}</div>
+      </div>
+    `;
+  }).join("");
+
+  wrap.querySelectorAll(".acc-head").forEach(btn => {
+    btn.onclick = () => {
+      const item = btn.closest(".acc-item");
+      const p = item.dataset.pais;
+      const next = !item.classList.contains("open");
+      item.classList.toggle("open", next);
+      if(next) state.openCountries.add(p);
+      else state.openCountries.delete(p);
+    };
+  });
+}
+
+function renderResults(){
+  const wrap = $("#results-list");
+  if(!state.pastMatches.length){
+    wrap.innerHTML = `<div class="empty">Sin resultados o partidos cerrados todavía.</div>`;
+    return;
+  }
+  wrap.innerHTML = state.pastMatches.map(m => {
+    const score = m.resultado || String(m.estado || "cerrado").toUpperCase();
+    return `
+      <div class="res-row">
+        <div class="res-main">
+          <div class="res-teams">${esc(m.local)} vs ${esc(m.visitante)}</div>
+          <div class="res-sub">${esc(m.pais||"General")} · ${esc(m.liga||"General")} · ${esc(fmtCuba(m.fecha))}</div>
+        </div>
+        <span class="res-score">${esc(score)}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+window.openBet = async function(matchId, seleccion, cuota){
+  const m = state.openMatches.find(x => Number(x.id) === Number(matchId));
+  if(!m || !isMatchOpenForBet(m)) return toast("Partido no disponible para apostar", true);
+  if(!validOdd(cuota)) return toast("Cuota no disponible", true);
+  await loadUserFromTurso(false);
+
+  const sym = state.economy?.token_symbol || "Rc";
+  const labelOp = seleccion === "local" ? `1 · ${m.local}` : seleccion === "empate" ? "X · Empate" : `2 · ${m.visitante}`;
+  state.pendingBet = { match: m, seleccion, cuota: parseNum(cuota), labelOp };
+
+  $("#bet-summary").innerHTML = `
+    <div class="box-row"><span>Partido:</span><strong>${esc(m.local)} vs ${esc(m.visitante)}</strong></div>
+    <div class="box-row"><span>Liga:</span><span>${esc(m.pais||"General")} · ${esc(m.liga||"General")}</span></div>
+    <div class="box-row"><span>Jugada:</span><strong>${esc(labelOp)}</strong></div>
+  `;
+  $("#bet-monto").value = "";
+  $("#bet-bal").textContent = `${fmt(state.user?.tokens)} ${sym}`;
+  $("#bet-cuota").textContent = parseNum(cuota).toFixed(2);
+  $("#msg-bet").textContent = "";
+  $("#msg-bet").className = "msg";
+  calcBet();
+  show($("#modal-bet"));
+};
+
+function calcBet(){
+  const sym = state.economy?.token_symbol || "Rc";
+  const amt = parseNum($("#bet-monto").value || 0);
+  const odd = parseNum(state.pendingBet?.cuota || 1);
+  $("#bet-pago").textContent = `${fmt(amt * odd)} ${sym}`;
+}
+
+async function sendBet(){
+  const p = state.pendingBet;
+  if(!p) return;
+  const monto = parseNum($("#bet-monto").value);
+  const sym = state.economy?.token_symbol || "Rc";
+  const msg = $("#msg-bet");
+
+  if(!Number.isFinite(monto) || monto <= 0){
+    msg.textContent = "Monto inválido"; msg.className = "msg error"; return;
+  }
+
+  await loadUserFromTurso(false);
+  const saldoActual = parseNum(state.user?.tokens);
+
+  const btn = $("#btn-send-bet");
+  btn.disabled = true; msg.textContent = "Registrando…"; msg.className = "msg";
+  try{
+    const res = await apiWorker(CFG.WORKER_PARTIDOS, "/api/apostar", {
+      method: "POST",
+      auth: true,
+      body: {
+        userId: String(state.userId),
+        usuarioId: Number(state.userId),
+        partidoId: Number(p.match.id),
+        seleccion: p.seleccion,
+        monto,
+        cantidad: monto,
+      },
+    });
+
+    const saldoResp = extraerSaldo(res);
+    if(saldoResp !== null) setBalance(saldoResp);
+    else if(saldoActual > 0) setBalance(Math.max(0, saldoActual - monto));
+
+    await loadMyBets(true);
+    toast("Apuesta registrada");
+    msg.textContent = "Apuesta registrada"; msg.className = "msg ok";
+    setTimeout(()=>{ hide($("#modal-bet")); btn.disabled = false; }, 250);
+  }catch(err){
+    await loadUserFromTurso(true);
+    const saldoSync = parseNum(state.user?.tokens);
+    const detalle = err.message || "Error al registrar la apuesta";
+    msg.textContent = `${detalle} (Saldo: ${fmt(saldoSync)} ${sym})`;
+    msg.className = "msg error";
+    btn.disabled = false;
+  }
+}
+
+async function loadMyBets(force=false){
+  if(!state.userId) return;
+  const key = `sports_bets_${state.userId}`;
+  if(!force){
+    const c = cache.get(key, TTL.BETS);
+    if(Array.isArray(c)){ state.myBets = c; renderMyBets(); return; }
+  }
+  try{
+    const data = await apiWorker(CFG.WORKER_PARTIDOS, `/api/apuestas?userId=${encodeURIComponent(String(state.userId))}`, { method:"GET", auth:true });
+    const list = Array.isArray(data) ? data : (data.apuestas || []);
+    state.myBets = list;
+    cache.set(key, list);
+  }catch{
+    const fb = cache.getAny(key);
+    if(Array.isArray(fb)) state.myBets = fb;
+  }
+  renderMyBets();
+}
+
+function getRevokeFeePct(){
+  const raw = state.economy?.bet_revoke_fee_pct;
+  if(raw === undefined || raw === null || raw === "") return 0.02;
+  const n = Number(raw);
+  if(!Number.isFinite(n)) return 0.02;
+  return Math.max(0, Math.min(1, n));
+}
+
+window.openBetDetail = async function(betId){
+  await loadEconomy(false);
+  const b = state.myBets.find(x => Number(x.id) === Number(betId));
+  if(!b) return toast("Jugada no encontrada", true);
+
+  const pId = Number(b.partido_id ?? b.match_id);
+  const m = state.openMatches.find(x => Number(x.id) === pId) || state.pastMatches.find(x => Number(x.id) === pId);
+  const sym = state.economy?.token_symbol || "Rc";
+  const title = m ? `${m.local} vs ${m.visitante}` : `Partido #${pId}`;
+  const ligaInfo = m ? `${m.pais || "General"} · ${m.liga || "General"}` : `ID #${pId}`;
+  const sel = String(b.seleccion || b.opcion || "").toLowerCase();
+  const selLbl = sel === "local" ? (m ? `1 · ${m.local}` : "1 · Local")
+    : sel === "empate" ? "X · Empate"
+    : sel === "visitante" ? (m ? `2 · ${m.visitante}` : "2 · Visitante")
+    : (b.opcion || sel);
+
+  const cuota = parseNum(b.cuota_congelada ?? b.cuota ?? 1);
+  const monto = round2(parseNum(b.monto || 0));
+  const gain = round2(parseNum(b.pago_potencial || monto * cuota));
+  const est = String(b.estado || "pendiente").toLowerCase();
+  const revocable = canRevokeBet(b, m);
+  const feePct = getRevokeFeePct();
+  const feeTokens = round2(monto * feePct);
+  const reembolsoNeto = round2(Math.max(0, monto - feeTokens));
+
+  state.selectedBetDetail = { betId: Number(b.id), monto, feePct, feeTokens, reembolsoNeto };
+
+  let retornoTxt = `+${fmt(gain)} ${sym}`;
+  let retornoColor = "var(--green)";
+  let retornoLbl = "Pago posible:";
+
+  if(est === "perdida"){
+    retornoLbl = "Resultado:";
+    retornoTxt = `0 ${sym}`;
+    retornoColor = "var(--muted)";
+  }else if(est === "revocada"){
+    retornoLbl = "Reembolso neto:";
+    retornoTxt = `+${fmt(reembolsoNeto)} ${sym}`;
+  }else if(est === "reembolsada"){
+    retornoLbl = "Reembolsado:";
+    retornoTxt = `+${fmt(monto)} ${sym}`;
+  }
+
+  $("#detail-bet-body").innerHTML = `
+    <div class="box-row"><span>Partido:</span><strong>${esc(title)}</strong></div>
+    <div class="box-row"><span>Competición:</span><strong>${esc(ligaInfo)}</strong></div>
+    <div class="box-row"><span>Selección:</span><strong>${esc(selLbl)}</strong></div>
+    <div class="box-row"><span>Cuota congelada:</span><strong style="color:var(--gold)">${cuota.toFixed(2)}</strong></div>
+    <div class="box-row"><span>Apostado:</span><strong>${fmt(monto)} ${esc(sym)}</strong></div>
+    <div class="box-row"><span>${esc(retornoLbl)}</span><strong style="color:${retornoColor}">${esc(retornoTxt)}</strong></div>
+    <div class="box-row"><span>Estado:</span><strong style="text-transform:uppercase">${esc(est)}</strong></div>
+    <div class="box-row"><span>Registrada:</span><strong>${esc(b.creada_en ? fmtCuba(b.creada_en) : "—")}</strong></div>
+  `;
+
+  const revBox = $("#detail-revoke-box");
+  const revBtn = $("#btn-detail-revoke");
+  $("#msg-detail-revoke").textContent = "";
+  $("#msg-detail-revoke").className = "msg";
+
+  if(revocable){
+    revBox.innerHTML = `
+      <div class="box-row"><span>Fee de revocación (${(feePct*100).toFixed(1)}%):</span><strong style="color:#fca5a5">-${fmt(feeTokens)} ${esc(sym)}</strong></div>
+      <div class="box-row"><span>Recibirás de vuelta:</span><strong style="color:var(--green)">+${fmt(reembolsoNeto)} ${esc(sym)}</strong></div>
+    `;
+    show(revBox);
+    revBtn.disabled = false;
+    revBtn.textContent = `Revocar apuesta (-${fmt(feeTokens)} ${sym})`;
+    show(revBtn);
+  }else{
+    hide(revBox);
+    hide(revBtn);
+  }
+
+  show($("#modal-bet-detail"));
+};
+
+async function confirmDetailRevoke(){
+  const sel = state.selectedBetDetail;
+  if(!sel) return;
+  const msg = $("#msg-detail-revoke");
+  const btn = $("#btn-detail-revoke");
+  btn.disabled = true;
+  msg.textContent = "Revocando apuesta…";
+  msg.className = "msg";
+
+  try{
+    const res = await apiWorker(CFG.WORKER_PARTIDOS, "/api/revocar-apuesta", {
+      method: "POST",
+      auth: true,
+      body: {
+        apuestaId: sel.betId,
+        userId: String(state.userId),
+      },
+    });
+
+    const saldoResp = extraerSaldo(res);
+    if(saldoResp !== null) setBalance(saldoResp);
+
+    await loadMyBets(true);
+    toast("Apuesta revocada");
+    msg.textContent = "Apuesta revocada";
+    msg.className = "msg ok";
+    setTimeout(()=>{ hide($("#modal-bet-detail")); btn.disabled = false; state.selectedBetDetail = null; }, 250);
+  }catch(err){
+    msg.textContent = err.message || "No se pudo revocar";
+    msg.className = "msg error";
+    btn.disabled = false;
+  }
+}
+
+function renderMyBets(){
+  $("#cnt-bets").textContent = state.myBets.length;
+  const sym = state.economy?.token_symbol || "Rc";
+  const wrap = $("#bets-list");
+  if(!state.myBets.length){
+    wrap.innerHTML = `<div class="empty">Aún no tienes apuestas registradas.</div>`;
+    return;
+  }
+  wrap.innerHTML = state.myBets.map(b => {
+    const pId = Number(b.partido_id ?? b.match_id);
+    const m = state.openMatches.find(x => Number(x.id) === pId) || state.pastMatches.find(x => Number(x.id) === pId);
+    const title = m ? `${m.local} vs ${m.visitante}` : `Partido #${pId}`;
+    const sel = String(b.seleccion || b.opcion || "").toLowerCase();
+    const selLbl = sel === "local" ? "1 · Local" : sel === "empate" ? "X · Empate" : sel === "visitante" ? "2 · Visitante" : (b.opcion || sel);
+    const cuota = parseNum(b.cuota_congelada ?? b.cuota ?? 1);
+    const monto = round2(parseNum(b.monto || 0));
+    const gain = round2(parseNum(b.pago_potencial || monto * cuota));
+    const est = String(b.estado || "pendiente").toLowerCase();
+    const isLost = est === "perdida";
+    const stCls = ["pendiente","ganada","perdida","revocada","reembolsada"].includes(est) ? `st-${est}` : "st-pendiente";
+
+    return `
+      <div class="bet-row" onclick="openBetDetail(${Number(b.id)})">
+        <div class="bet-main">
+          <div class="bet-teams">${esc(title)}</div>
+          <div class="bet-sub">${esc(selLbl)} · ${fmt(monto)} ${esc(sym)} @ ${cuota.toFixed(2)}</div>
+        </div>
+        <div class="bet-right">
+          <span class="bet-gain ${isLost ? "muted" : ""}">${isLost ? "0" : "+" + fmt(gain)} ${esc(sym)}</span>
+          <span class="bet-st-mini ${stCls}">${esc(est)}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* AUTH Y PESTAÑAS */
+function setAuthTab(tab){
+  $$(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===tab));
+  $("#form-login").classList.toggle("hidden", tab!=="login");
+  $("#form-register").classList.toggle("hidden", tab!=="register");
+}
+
+$$("[data-pw-toggle]").forEach(btn=>{
+  btn.onclick = ()=>{
+    const inp = btn.previousElementSibling;
+    inp.type = inp.type === "password" ? "text" : "password";
+    btn.textContent = inp.type === "password" ? "👁" : "🙈";
+  };
+});
+
+async function doLogin(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-login"); msg.textContent = "Entrando…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/login", { auth:false, body:{ username: fd.get("username"), password: fd.get("password") } });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSessionData();
+    const p = decodeJwt(data.token);
+    state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+    if(!Number.isInteger(state.userId)) throw new Error("Token inválido");
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+
+async function doRegister(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-register");
+  if(fd.get("password") !== fd.get("password2")){ msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return; }
+  msg.textContent = "Creando cuenta…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/register", { auth:false, body:{ username: fd.get("username"), password: fd.get("password"), phone: fd.get("phone"), referral_code: fd.get("referral_code") || null } });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSessionData();
+    state.userId = Number(data.user?.id);
+    const card = String(fd.get("card_number") || "").replace(/\D/g,"");
+    if(card.length >= 12) await apiWorker(CFG.WORKER_PAY, "/user/card", { body:{ card_number: card } }).catch(()=>{});
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+
+function logout(){
+  localStorage.removeItem("cf_token");
+  cache.clearSessionData();
+  state.token = ""; state.userId = null; state.user = null;
+  hide($("#app")); show($("#auth-screen"));
+}
+
+function switchMainView(v){
+  $$("#main-nav button").forEach(b=>b.classList.toggle("active", b.dataset.v===v));
+  $("#sub-abiertos").classList.toggle("hidden", v!=="abiertos");
+  $("#sub-resultados").classList.toggle("hidden", v!=="resultados");
+  $("#sub-apuestas").classList.toggle("hidden", v!=="apuestas");
+
+  $("#pane-abiertos").classList.toggle("hidden", v!=="abiertos");
+  $("#pane-resultados").classList.toggle("hidden", v!=="resultados");
+  $("#pane-apuestas").classList.toggle("hidden", v!=="apuestas");
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if(v === "resultados") loadResults(false).catch(()=>{});
+  if(v === "apuestas") loadMyBets(false).catch(()=>{});
+}
+
+async function bootApp(){
+  hide($("#auth-screen")); show($("#app"));
+  const cu = cache.getAny(`user_${state.userId}`);
+  if(cu){ cu.tokens = parseNum(cu.tokens); state.user = cu; renderUser(); }
+  
+  await Promise.all([loadBranding(), loadEconomy(), loadUserFromTurso(false), loadMatches(false), loadMyBets(false)]);
+  
+  attachClickSounds();
+}
+
+/* El botón "↻" ya NO fuerza al Worker: solo recarga si el TTL de 15 min expiró */
+$("#btn-reload").onclick = () => {
+  const cached = cache.get("sports_open", TTL.MATCHES);
+  if (Array.isArray(cached)) {
+    toast("Mostrando datos de caché local (válidos)");
+    loadMatches(false);
+  } else {
+    toast("Caché expirada, contactando Worker...");
+    loadMatches(true);
+  }
+};
+
+$("#btn-reload-res").onclick = () => {
+  const cached = cache.get("sports_results", TTL.MATCHES);
+  if (Array.isArray(cached)) {
+    toast("Mostrando caché local");
+    loadResults(false);
+  } else {
+    loadResults(true).then(()=>toast("Resultados actualizados")).catch(e=>toast(e.message,true));
+  }
+};
+
+$("#btn-reload-bets").onclick = () => {
+  const key = `sports_bets_${state.userId}`;
+  const cached = cache.get(key, TTL.BETS);
+  if (Array.isArray(cached)) {
+    toast("Mostrando caché local");
+    loadMyBets(false);
+  } else {
+    Promise.all([loadEconomy(true), loadUserFromTurso(true), loadMyBets(true)]).then(()=>toast("Jugadas actualizadas")).catch(e=>toast(e.message,true));
+  }
+};
+
+$("#btn-toggle-paises").onclick = ()=>{
+  const all = [...new Set(state.openMatches.map(m => String(m.pais || "General").trim() || "General"))];
+  const anyClosed = all.some(c => !state.openCountries.has(c));
+  state.openCountries.clear();
+  if(anyClosed) all.forEach(c => state.openCountries.add(c));
+  renderOpenMatches(state.openMatches);
+};
+
+$("#sel-pais").onchange = ()=>refreshOpenViews();
+$("#sel-liga").onchange = ()=>renderOpenMatches(state.openMatches);
+$("#bet-monto").oninput = calcBet;
+$("#btn-send-bet").onclick = sendBet;
+$("#btn-detail-revoke").onclick = confirmDetailRevoke;
+
+$$("[data-q]").forEach(b=>{
+  b.onclick = ()=>{
+    $("#bet-monto").value = b.dataset.q === "max" ? Math.floor(parseNum(state.user?.tokens||0)) : b.dataset.q;
+    calcBet();
+  };
+});
+$$("[data-close]").forEach(btn=>btn.onclick = ()=>btn.closest(".modal-bg").classList.add("hidden"));
+$$(".modal-bg").forEach(bd=>bd.onclick = e=>{ if(e.target===bd) bd.classList.add("hidden"); });
+
+$$(".tab").forEach(t=>t.onclick = ()=>setAuthTab(t.dataset.tab));
+$("#form-login").onsubmit = doLogin;
+$("#form-register").onsubmit = doRegister;
+$("#nav-logout").onclick = logout;
+$("#btn-user-chip").onclick = ()=>{ window.location.reload(); };
+$$("#main-nav button").forEach(b=>b.onclick = ()=>switchMainView(b.dataset.v));
+
+(async function init(){
+  await loadBranding();
+  if(!state.token) return;
+  if(isJwtExpired(state.token)){ logout(); return; }
+  const p = decodeJwt(state.token);
+  state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+  if(Number.isInteger(state.userId)) await bootApp();
+  else logout();
+})();
+</script>
+</body>
+</html>
