@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#120a24">
+    <title>Casino Asere</title>
+    <style>
+        :root {
+            --bg: #090711;
+            --bg-2: #0f0b1d;
+            --panel: #151028;
+            --panel-2: #0c0918;
+            --panel-3: #1e1738;
+            --sb-purple: #3b1678;
+            --sb-purple-2: #5b21b6;
+            --sb-accent: #a855f7;
+            --sb-accent-2: #9333ea;
+            --border: #281e47;
+            --border-2: #3b2c66;
+            --text: #f3efff;
+            --muted: #9c8ec2;
+            --muted-2: #6c5e91;
+            --gold: #f5b727;
+            --gold-2: #d99b16;
+            --gold-glow: rgba(245, 183, 39, 0.24);
+            --purple-bright: #c084fc;
+            --green: #22c55e;
+            --red: #ef4444;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* BOTÓN DE MENÚ INTEGRADO EN LA ESQUINA SUPERIOR IZQUIERDA */
+        .overlay-menu-btn {
+            position: fixed;
+            top: calc(9px + var(--safe-top));
+            left: 10px;
+            z-index: 40;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(21, 16, 40, 0.92));
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .overlay-menu-btn:active {
+            transform: scale(0.92);
+            border-color: var(--gold);
+            background: rgba(168, 85, 247, 0.42);
+        }
+
+        /* CONTENEDOR PRINCIPAL A PANTALLA COMPLETA */
+        .iframe-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+            background-color: var(--bg);
+        }
+
+        iframe.active {
+            display: block;
+        }
+
+        /* VISTAS GRID (2 COLUMNAS x 3 FILAS) PARA MINIJUEGOS Y DEPORTES */
+        .grid-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: calc(56px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+            background:
+                radial-gradient(500px 260px at 50% 0%, rgba(168, 85, 247, 0.18), transparent 70%),
+                var(--bg);
+        }
+
+        .grid-view.active {
+            display: block;
+        }
+
+        .grid-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 0 2px 0 42px;
+        }
+
+        .grid-header h3 {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: 0.4px;
+        }
+
+        .grid-header span {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(132px, 1fr));
+            gap: 12px;
+            min-height: calc(100% - 38px);
+        }
+
+        .game-card {
+            background: linear-gradient(160deg, var(--panel) 0%, var(--panel-2) 100%);
+            border: 1px solid var(--border-2);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            text-align: center;
+            color: var(--text);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:not(.locked):active {
+            transform: scale(0.96);
+            border-color: var(--gold);
+            box-shadow: 0 4px 16px var(--gold-glow);
+        }
+
+        .game-card.locked {
+            opacity: 0.42;
+            border-style: dashed;
+            border-color: var(--border);
+            cursor: default;
+        }
+
+        .game-card-img-wrap {
+            width: 100%;
+            flex: 1;
+            min-height: 78px;
+            max-height: 112px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--panel-3);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .game-card-title {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: var(--text);
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .game-card:not(.locked) .game-card-title {
+            color: var(--gold);
+        }
+
+        .game-card-sub {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* ANIMACIÓN DE CARGA LOCAL SIN IMAGEN */
+        .loader-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 7, 17, 0.88);
+            backdrop-filter: blur(2px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 5;
+            transition: opacity 0.18s ease;
+        }
+
+        .loader-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 3px solid rgba(168, 85, 247, 0.25);
+            border-top-color: var(--gold);
+            border-right-color: var(--purple-bright);
+            animation: spinRing 0.75s linear infinite;
+            box-shadow: 0 0 16px var(--gold-glow);
+        }
+
+        .loader-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            color: var(--muted);
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .loader-dots span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: bounceDot 1.1s infinite ease-in-out;
+        }
+
+        .loader-dots span:nth-child(2) {
+            animation-delay: 0.18s;
+        }
+
+        .loader-dots span:nth-child(3) {
+            animation-delay: 0.36s;
+        }
+
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes bounceDot {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+            40% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        /* FONDO OSCURO DETRÁS DEL MENÚ LATERAL */
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 7, 17, 0.78);
+            backdrop-filter: blur(3px);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .sidebar-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* MENÚ LATERAL (DRAWER) */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 284px;
+            max-width: 82vw;
+            background: var(--panel);
+            border-right: 1px solid var(--border-2);
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: calc(20px + var(--safe-top)) 16px 18px;
+            background:
+                radial-gradient(240px 120px at 20% 0%, rgba(168, 85, 247, 0.32), transparent 70%),
+                linear-gradient(135deg, #240d4d 0%, var(--panel-2) 100%);
+            border-bottom: 1px solid var(--border-2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .sidebar-header::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--sb-accent), var(--gold));
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo img {
+            width: 46px;
+            height: 46px;
+            border-radius: 11px;
+            object-fit: contain;
+            padding: 2px;
+            border: 1.5px solid var(--gold);
+            background: var(--panel-3);
+        }
+
+        .sidebar-logo-text h2 {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--text);
+            letter-spacing: -0.2px;
+        }
+
+        .sidebar-logo-text span {
+            font-size: 11px;
+            color: var(--purple-bright);
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: var(--panel-3);
+            border: 1px solid var(--border-2);
+            color: var(--muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 20px;
+            line-height: 1;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+
+        .close-btn:active {
+            color: var(--text);
+            border-color: var(--sb-accent);
+        }
+
+        /* LISTA DE SECCIONES EN EL MENÚ */
+        .menu-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--muted);
+            font-weight: 800;
+            padding: 4px 6px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: left;
+            width: 100%;
+            color: var(--text);
+        }
+
+        .menu-item:active {
+            transform: scale(0.98);
+            background: var(--panel-3);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.22), rgba(245, 183, 39, 0.08) 100%);
+            border-color: var(--gold);
+            box-shadow: 0 0 0 1px rgba(245, 183, 39, 0.25), 0 4px 14px var(--gold-glow);
+        }
+
+        .menu-item-img {
+            width: 54px;
+            height: 54px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: var(--panel-3);
+            border: 1px solid var(--border-2);
+            flex-shrink: 0;
+        }
+
+        .menu-item.active .menu-item-img {
+            border-color: var(--gold);
+        }
+
+        .menu-item-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .menu-item-title {
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-item.active .menu-item-title {
+            color: var(--gold);
+        }
+
+        .menu-item-sub {
+            font-size: 11px;
+            line-height: 1.2;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-footer {
+            padding: 12px 16px calc(12px + var(--safe-bottom));
+            background: var(--panel-2);
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted-2);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BOTÓN DE MENÚ INTEGRADO EN LA ESQUINA SUPERIOR IZQUIERDA -->
+    <button class="overlay-menu-btn" id="openMenuBtn" type="button" aria-label="Abrir menú">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="17" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+    </button>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="iframe-container">
+        <div class="loader-overlay hidden" id="loader">
+            <div class="loader-ring"></div>
+            <div class="loader-dots">
+                Cargando
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <!-- GRID DE MINIJUEGOS (2x3) -->
+        <section class="grid-view" id="minigamesView">
+            <div class="grid-header">
+                <h3>MINIJUEGOS</h3>
+                <span>Toca un cuadro para jugar</span>
+            </div>
+            <div class="cards-grid" id="minigamesGrid"></div>
+        </section>
+
+        <!-- GRID DE DEPORTES (2x3) -->
+        <section class="grid-view" id="sportsView">
+            <div class="grid-header">
+                <h3>DEPORTES</h3>
+                <span>Selecciona un deporte</span>
+            </div>
+            <div class="cards-grid" id="sportsGrid"></div>
+        </section>
+
+        <iframe id="appFrame" src="" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>
+    </main>
+
+    <!-- FONDO OSCURO DEL MENÚ -->
+    <div class="sidebar-backdrop" id="backdrop"></div>
+
+    <!-- MENÚ LATERAL -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Logo Casino Asere" id="headerAppLogo">
+                <div class="sidebar-logo-text">
+                    <h2>CASINO ASERE</h2>
+                    <span>Plataforma de Apuestas</span>
+                </div>
+            </div>
+            <button class="close-btn" id="closeMenuBtn" aria-label="Cerrar menú">&times;</button>
+        </div>
+
+        <nav class="menu-list" id="menuList">
+            <div class="menu-label">Secciones</div>
+        </nav>
+
+        <div class="sidebar-footer">
+            Casino Asere • Modo APK
+        </div>
+    </aside>
+
+    <script>
+        const LOGO_CASINO_ASERE = "https://cdn.postfile.download/file/postfile/uploads/9f/9f0b0e6d8b874cbb984087c2f67d4185.png";
+
+        const secciones = [
+            {
+                id: "bingo",
+                titulo: "BINGO",
+                subtitulo: "Salas y cartones",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/77/77b0e78bf08847d880a419d4c05eed96.jpg",
+                url: "https://crytofinca.github.io/apuestas/clientebingo.html"
+            },
+            {
+                id: "la-bolita",
+                titulo: "LA BOLITA",
+                subtitulo: "Sorteos y jugadas",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/e0/e0cb2537104247f289c8c4e91526b2f2.jpg",
+                url: "https://crytofinca.github.io/apuestas/clientebolita.html"
+            },
+            {
+                id: "deportes",
+                titulo: "DEPORTES",
+                subtitulo: "Apuestas deportivas",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/4a/4a3639b153474105becb395b6c8d69f7.jpg",
+                gridType: "sports"
+            },
+            {
+                id: "minijuegos",
+                titulo: "MINIJUEGOS",
+                subtitulo: "Juegos rápidos",
+                imagen: "https://placehold.co/120x120/1e1738/c084fc?text=GAMES",
+                gridType: "minigames"
+            },
+            {
+                id: "billetera",
+                titulo: "BILLETERA",
+                subtitulo: "Usuario, Wallet, Recarga y Retiro",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/df/df739e8f49534b10a4572b7157df71aa.png",
+                url: "https://crytofinca.github.io/apuestas/billetera.html"
+            }
+        ];
+
+        const minijuegos = [
+            {
+                id: "carta-alta",
+                titulo: "Carta Alta",
+                subtitulo: "Duelo de cartas",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/6d/6dd0e46f03e5414aacbc8974c2080728.jpg",
+                url: "https://crytofinca.github.io/Minijuegos/cartaalta.html"
+            },
+            {
+                id: "dados-millonarios",
+                titulo: "Dados Millonarios",
+                subtitulo: "Tirada de dados",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/1d/1d482aee1fd94b49a0ef46d36f4ee3b1.jpg",
+                url: "https://crytofinca.github.io/Minijuegos/dados21.html"
+            },
+            {
+                id: "cartas-31",
+                titulo: "Cartas 31",
+                subtitulo: "Suma hasta 31",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/fd/fd0ac6161c4942d2a989765a85a46859.jpg",
+                url: "https://crytofinca.github.io/Minijuegos/cartas31.html"
+            },
+            {
+                id: "rasca-y-gana",
+                titulo: "Rasca y Gana",
+                subtitulo: "Premios al instante",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/d4/d4c7051382bb44ee9ac42a8e33d1736a.jpg",
+                url: "https://crytofinca.github.io/Minijuegos/rascaygana.html"
+            },
+            {
+                id: "slot-5",
+                titulo: "Próximamente",
+                subtitulo: "Próximamente",
+                imagen: "https://placehold.co/120x120/151028/9c8ec2?text=+5",
+                url: ""
+            },
+            {
+                id: "slot-6",
+                titulo: "Próximamente",
+                subtitulo: "Próximamente",
+                imagen: "https://placehold.co/120x120/151028/9c8ec2?text=+6",
+                url: ""
+            }
+        ];
+
+        const deportes = [
+            {
+                id: "football",
+                titulo: "Football",
+                subtitulo: "Disponible ahora",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/bb/bba57916d8fb4f7798c553e12dedbe80.jpg",
+                url: "https://crytofinca.github.io/apuestas/clientefootball.html"
+            },
+            {
+                id: "baseball",
+                titulo: "Baseball",
+                subtitulo: "Próximamente",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/80/808336a0d7a44260b9cd50ef0695a48f.jpg",
+                url: ""
+            },
+            {
+                id: "basketball",
+                titulo: "Basketball",
+                subtitulo: "Próximamente",
+                imagen: "https://cdn.postfile.download/file/postfile/uploads/64/64a066106e5b44a59268f7066706d7a9.jpg",
+                url: ""
+            },
+            {
+                id: "tenis",
+                titulo: "Tenis",
+                subtitulo: "Próximamente",
+                imagen: "https://placehold.co/120x120/151028/9c8ec2?text=TENIS",
+                url: ""
+            },
+            {
+                id: "boxeo",
+                titulo: "Boxeo",
+                subtitulo: "Próximamente",
+                imagen: "https://placehold.co/120x120/151028/9c8ec2?text=BOXEO",
+                url: ""
+            },
+            {
+                id: "ufc",
+                titulo: "UFC / MMA",
+                subtitulo: "Próximamente",
+                imagen: "https://placehold.co/120x120/151028/9c8ec2?text=UFC",
+                url: ""
+            }
+        ];
+
+        const CACHE_KEY_PREFIX = "ca_img_v2_";
+        const CACHE_TTL = 15 * 24 * 60 * 60 * 1000;
+        const MAX_CACHE_BYTES = 900 * 1024;
+        const guardandoEnCache = new Set();
+
+        const sidebar = document.getElementById("sidebar");
+        const backdrop = document.getElementById("backdrop");
+        const openMenuBtn = document.getElementById("openMenuBtn");
+        const closeMenuBtn = document.getElementById("closeMenuBtn");
+        const headerAppLogo = document.getElementById("headerAppLogo");
+        const menuList = document.getElementById("menuList");
+        const minigamesView = document.getElementById("minigamesView");
+        const sportsView = document.getElementById("sportsView");
+        const minigamesGrid = document.getElementById("minigamesGrid");
+        const sportsGrid = document.getElementById("sportsGrid");
+        const appFrame = document.getElementById("appFrame");
+        const loader = document.getElementById("loader");
+
+        let loaderTimer = null;
+
+        function ocultarLoader() {
+            if (loaderTimer) {
+                clearTimeout(loaderTimer);
+                loaderTimer = null;
+            }
+            loader.classList.add("hidden");
+        }
+
+        function mostrarLoaderConRespaldo() {
+            loader.classList.remove("hidden");
+            if (loaderTimer) clearTimeout(loaderTimer);
+            loaderTimer = setTimeout(() => {
+                loader.classList.add("hidden");
+            }, 6000);
+        }
+
+        function claveCache(url) {
+            let hash = 2166136261;
+            for (let i = 0; i < url.length; i++) {
+                hash ^= url.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return CACHE_KEY_PREFIX + (hash >>> 0).toString(36);
+        }
+
+        function guardarBlobEnCache(url, blob, cacheKey) {
+            if (!blob || blob.size === 0 || blob.size > MAX_CACHE_BYTES || guardandoEnCache.has(cacheKey)) return;
+            guardandoEnCache.add(cacheKey);
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                guardandoEnCache.delete(cacheKey);
+                if (typeof reader.result === "string" && reader.result.startsWith("data:image/")) {
+                    try {
+                        localStorage.setItem(cacheKey, JSON.stringify({
+                            dataUrl: reader.result,
+                            timestamp: Date.now()
+                        }));
+                    } catch (err) {
+                        console.warn("No se pudo guardar imagen en localStorage:", url, err);
+                    }
+                }
+            };
+            reader.onerror = () => guardandoEnCache.delete(cacheKey);
+            reader.readAsDataURL(blob);
+        }
+
+        function aplicarImagenConCache(url, imgElement) {
+            if (!url) return;
+            if (url.startsWith("data:")) {
+                imgElement.src = url;
+                return;
+            }
+
+            const cacheKey = claveCache(url);
+
+            try {
+                const raw = localStorage.getItem(cacheKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.dataUrl && (Date.now() - parsed.timestamp < CACHE_TTL)) {
+                        imgElement.src = parsed.dataUrl;
+                        return;
+                    }
+                    localStorage.removeItem(cacheKey);
+                }
+            } catch (_) {}
+
+            imgElement.src = url;
+
+            if (typeof fetch !== "function") return;
+
+            fetch(url, { mode: "cors", cache: "force-cache" })
+                .then(res => {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.blob();
+                })
+                .then(blob => {
+                    if (blob) guardarBlobEnCache(url, blob, cacheKey);
+                })
+                .catch(err => {
+                    console.warn("Cache fetch omitido/fallido para:", url, err.message || err);
+                });
+        }
+
+        function abrirMenu() {
+            sidebar.classList.add("open");
+            backdrop.classList.add("open");
+        }
+
+        function cerrarMenu() {
+            sidebar.classList.remove("open");
+            backdrop.classList.remove("open");
+        }
+
+        openMenuBtn.addEventListener("click", abrirMenu);
+        closeMenuBtn.addEventListener("click", cerrarMenu);
+        backdrop.addEventListener("click", cerrarMenu);
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let trackingSwipe = false;
+
+        document.addEventListener("touchstart", (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            trackingSwipe = true;
+        }, { passive: true });
+
+        document.addEventListener("touchend", (e) => {
+            if (!trackingSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
+            trackingSwipe = false;
+
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+
+            if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+
+            if (dx > 0 && !sidebar.classList.contains("open")) {
+                abrirMenu();
+            } else if (dx < 0 && sidebar.classList.contains("open")) {
+                cerrarMenu();
+            }
+        }, { passive: true });
+
+        function construirGrid(contenedor, items) {
+            contenedor.innerHTML = "";
+
+            items.slice(0, 6).forEach((item) => {
+                const disponible = Boolean(item.url);
+                const card = document.createElement("button");
+                card.className = "game-card" + (disponible ? "" : " locked");
+                card.type = "button";
+
+                card.innerHTML = `
+                    <div class="game-card-img-wrap">
+                        <img class="game-card-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${item.titulo}">
+                    </div>
+                    <div style="width: 100%;">
+                        <div class="game-card-title">${item.titulo}</div>
+                        <div class="game-card-sub">${item.subtitulo}</div>
+                    </div>
+                `;
+
+                const imgEl = card.querySelector(".game-card-img");
+                aplicarImagenConCache(item.imagen, imgEl);
+
+                if (disponible) {
+                    card.addEventListener("click", () => {
+                        abrirEnlaceEnIframe(item.url);
+                    });
+                }
+
+                contenedor.appendChild(card);
+            });
+        }
+
+        function mostrarGrid(tipoGrid) {
+            appFrame.classList.remove("active");
+            ocultarLoader();
+
+            minigamesView.classList.toggle("active", tipoGrid === "minigames");
+            sportsView.classList.toggle("active", tipoGrid === "sports");
+        }
+
+        function abrirEnlaceEnIframe(url) {
+            minigamesView.classList.remove("active");
+            sportsView.classList.remove("active");
+            appFrame.classList.add("active");
+            mostrarLoaderConRespaldo();
+
+            try {
+                if (appFrame.getAttribute("data-loaded-url") === url) {
+                    appFrame.setAttribute("src", "about:blank");
+                    requestAnimationFrame(() => {
+                        appFrame.setAttribute("src", url);
+                    });
+                } else {
+                    appFrame.setAttribute("data-loaded-url", url);
+                    appFrame.setAttribute("src", url);
+                }
+            } catch (_) {
+                appFrame.src = url;
+            }
+        }
+
+        function cargarSeccion(sec) {
+            document.querySelectorAll(".menu-item").forEach(item => {
+                item.classList.toggle("active", item.dataset.id === sec.id);
+            });
+
+            if (sec.gridType) {
+                mostrarGrid(sec.gridType);
+                return;
+            }
+
+            abrirEnlaceEnIframe(sec.url);
+        }
+
+        function renderizarMenu() {
+            aplicarImagenConCache(LOGO_CASINO_ASERE, headerAppLogo);
+
+            menuList.innerHTML = '<div class="menu-label">Secciones</div>';
+
+            secciones.forEach((sec) => {
+                const btn = document.createElement("button");
+                btn.className = "menu-item";
+                btn.dataset.id = sec.id;
+
+                btn.innerHTML = `
+                    <img class="menu-item-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${sec.titulo}">
+                    <div class="menu-item-info">
+                        <span class="menu-item-title">${sec.titulo}</span>
+                        <span class="menu-item-sub">${sec.subtitulo}</span>
+                    </div>
+                `;
+
+                const imgEl = btn.querySelector(".menu-item-img");
+                aplicarImagenConCache(sec.imagen, imgEl);
+
+                btn.addEventListener("click", () => {
+                    cargarSeccion(sec);
+                    cerrarMenu();
+                });
+
+                menuList.appendChild(btn);
+            });
+
+            construirGrid(minigamesGrid, minijuegos);
+            construirGrid(sportsGrid, deportes);
+
+            const secBilletera = secciones.find(s => s.id === "billetera");
+            if (secBilletera) {
+                cargarSeccion(secBilletera);
+            }
+        }
+
+        window.addEventListener("popstate", () => {
+            if (sidebar.classList.contains("open")) {
+                cerrarMenu();
+            }
+        });
+
+        appFrame.addEventListener("load", () => {
+            const currentSrc = appFrame.getAttribute("src") || "";
+            if (currentSrc && currentSrc !== "about:blank") {
+                ocultarLoader();
+            }
+        });
+
+        renderizarMenu();
+    </script>
+</body>
+</html>
