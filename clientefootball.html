@@ -17,6 +17,7 @@
     --shadow:0 10px 30px rgba(0,0,0,.55);
     --safe-top:env(safe-area-inset-top,0px);
     --safe-bottom:env(safe-area-inset-bottom,0px);
+    --left-overlay-clearance:56px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
@@ -28,7 +29,7 @@
   a{color:var(--gold);text-decoration:none}
   .hidden{display:none !important}
 
-  /* AUTH (idéntico al Casino) */
+  /* AUTH */
   #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
     padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     background:
@@ -78,53 +79,85 @@
 
   /* APP SHELL */
   #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
-  
-  /* TOPBAR (idéntico al Casino) */
+
+  /* TOPBAR */
   .topbar{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
-    padding:8px 14px;
-    padding-top:calc(8px + var(--safe-top));
-    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
-    border-bottom:2px solid var(--sb-purple-2);
+    padding:9px 12px 9px calc(12px + var(--left-overlay-clearance));
+    padding-top:calc(9px + var(--safe-top));
+    background:linear-gradient(180deg,#18102e 0%,#0f0a1f 100%);
+    border-bottom:1px solid var(--border-2);
     position:sticky;top:0;z-index:30;flex-shrink:0;
-    min-height:56px;
+    min-height:54px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   }
-  
-  .brand-left{display:flex;align-items:center;gap:8px;flex-shrink:0}
-  .brand-badge{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
-    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;
-    font-size:15px;flex-shrink:0;box-shadow:0 2px 12px rgba(168,85,247,.32)}
-  .brand img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0}
-  
-  .brand-center{flex:1;text-align:center;min-width:0;padding:0 4px}
-  .brand-name{font-weight:900;font-size:15px;letter-spacing:.3px;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;color:#fff;display:block}
 
-  .user-info{display:flex;align-items:center;gap:6px;flex-shrink:0}
-  .user-chip{display:flex;align-items:center;gap:6px;background:var(--panel-2);
-    border:1px solid var(--border-2);border-radius:10px;padding:4px 8px;transition:.15s}
-  .user-chip:active{background:var(--panel-3)}
-  .avatar{width:24px;height:24px;border-radius:6px;
-    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
-    font-weight:900;color:#140f00;font-size:11px;flex-shrink:0}
-  .user-meta{display:flex;flex-direction:column;min-width:0;line-height:1.15;text-align:left}
-  .user-meta .uname{font-weight:700;font-size:10px;color:var(--muted);white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;max-width:60px}
-  
-  .balance-pill{background:rgba(168,85,247,.15);border:1px solid rgba(192,132,252,.3);
-    padding:4px 8px;border-radius:8px;display:flex;align-items:center;gap:4px;flex-shrink:0}
-  .balance-pill span{font-weight:900;font-size:13px;color:var(--purple-bright);white-space:nowrap}
-  .balance-pill .sym{font-size:10px;color:var(--gold)}
+  .header-user{
+    display:flex;align-items:center;gap:6px;min-width:0;flex:1;
+    cursor:pointer;padding:2px 0;
+  }
+  .user-avatar-ring{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;
+    border:1.8px solid #ffffff;
+    background:#1e1738;
+    font-size:13px;line-height:1;flex-shrink:0;
+    box-shadow:0 0 0 1px rgba(0,0,0,.35);
+  }
+  .header-uname{
+    font-weight:700;font-size:13px;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:96px;
+  }
+  .header-sep{color:var(--muted-2);font-size:12px;flex-shrink:0}
+  .header-bal{
+    font-weight:900;font-size:15px;color:#fff;letter-spacing:-.2px;
+    white-space:nowrap;
+  }
+  .header-sym{
+    font-weight:800;font-size:11.5px;color:var(--gold);
+    margin-left:1px;white-space:nowrap;
+  }
 
-  .logout-top-btn{display:inline-flex;align-items:center;justify-content:center;
-    padding:7px 8px;border-radius:9px;
-    background:rgba(255,255,255,.06);border:1px solid var(--border-2);color:var(--muted);
-    font-size:14px;flex-shrink:0;transition:.15s}
-  .logout-top-btn:hover{color:#fff;border-color:var(--sb-accent);background:rgba(168,85,247,.14)}
+  .header-actions{
+    display:flex;align-items:center;gap:5px;flex-shrink:0;
+  }
+  .header-action-btn{
+    font-size:11.5px;font-weight:800;letter-spacing:.15px;
+    padding:6px 9px;border-radius:8px;transition:.15s;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .header-action-btn.logout{
+    color:#fca5a5;
+    background:rgba(239,68,68,.08);
+    border-color:rgba(239,68,68,.22);
+  }
+  .header-action-btn.logout:hover{
+    color:#fff;background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);
+  }
+  .header-action-btn.refresh{
+    font-size:10px;
+    padding:4px 7px;
+    border-radius:7px;
+    color:var(--purple-bright);
+    background:rgba(168,85,247,.12);
+    border-color:rgba(192,132,252,.25);
+  }
+  .header-action-btn.refresh:hover{
+    color:#fff;background:rgba(168,85,247,.24);border-color:rgba(192,132,252,.45);
+  }
 
   /* CONTENIDO */
   main.content{width:100%;max-width:760px;margin:0 auto;flex:1;min-width:0;
     padding:14px 12px calc(22px + var(--safe-bottom));overflow-x:hidden}
+
+  .sync-strip{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11px;color:var(--muted);font-weight:700;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:8px;
+    padding:6px 10px;margin-bottom:8px;
+  }
+  .sync-strip b{color:var(--gold)}
 
   /* NAVEGACIÓN DE 3 PESTAÑAS */
   .nav-3{
@@ -137,9 +170,6 @@
     color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.25)}
 
   .sub-controls{display:flex;flex-direction:column;gap:7px;width:100%;min-width:0;margin-bottom:10px}
-  .bar-mini{display:flex;align-items:center;justify-content:space-between;gap:6px;
-    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;min-width:0}
-  .bar-mini .txt{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 
   .filters-2{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;min-width:0}
   .filters-2 select{padding:9px 10px;font-size:12.5px;border-radius:8px;background:var(--panel);
@@ -160,15 +190,19 @@
   .acc-item.open .acc-body{display:flex}
 
   /* CUPÓN / PARTIDO */
-  .ev-card{background:var(--panel-3);border:1px solid var(--border-2);border-radius:9px;padding:10px;
-    display:flex;flex-direction:column;gap:8px;min-width:0}
-  .ev-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-width:0}
+  .ev-card{background:var(--panel-3);border:1px solid var(--border-2);border-radius:9px;padding:11px 12px;
+    display:flex;flex-direction:column;gap:9px;min-width:0}
+  .ev-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
   .ev-league{font-size:10.5px;color:var(--purple-bright);font-weight:800;text-transform:uppercase;letter-spacing:.3px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ev-teams{font-size:13px;font-weight:800;line-height:1.25;word-break:break-word;color:#fff}
-  .ev-time{font-size:10.5px;color:var(--muted)}
-  .ev-tag{font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;
-    background:rgba(168,85,247,.2);color:var(--purple-bright);white-space:nowrap;flex-shrink:0}
+  .ev-teams{font-size:13.5px;font-weight:800;line-height:1.25;word-break:break-word;color:#fff;margin-top:1px}
+
+  .ev-dt{
+    margin-left:auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;
+  }
+  .ev-dt-time{font-size:16px;font-weight:900;color:var(--gold);line-height:1.05;letter-spacing:-.2px;white-space:nowrap}
+  .ev-dt-date{font-size:12px;font-weight:800;color:#fff;line-height:1.15;white-space:nowrap}
+  .ev-dt-zone{font-size:9.5px;font-weight:700;color:var(--purple-bright);text-transform:uppercase;letter-spacing:.25px;white-space:nowrap}
 
   .market-3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;min-width:0}
   .m-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:8px 6px;
@@ -182,7 +216,7 @@
   .res-row,.bet-row{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;
     display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;width:100%;margin-bottom:6px}
   .bet-row{cursor:pointer;transition:.12s}
-  .bet-row:active{background:var(--panel-2);border-color:var(--border-gold)}
+  .bet-row:active{background:var(--panel-2);border-color:var(--border-2)}
   .res-main,.bet-main{min-width:0;flex:1}
   .res-teams,.bet-teams{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
   .res-sub,.bet-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -231,7 +265,7 @@
 </head>
 <body>
 
-<!-- AUTH (idéntico al Casino) -->
+<!-- AUTH -->
 <div id="auth-screen">
   <div class="auth-card">
     <div class="auth-logo"><span class="dot"></span><span id="brand-auth-name">Bet Asere</span></div>
@@ -283,61 +317,35 @@
 <!-- APP DE APUESTAS -->
 <div id="app" class="hidden">
   <header class="topbar">
-    <div class="brand-left">
-      <img id="brand-logo" class="hidden" alt="" />
-      <span id="brand-badge" class="brand-badge">⚽</span>
+    <div class="header-user" id="btn-user-chip" title="Sincronizar saldo y reloj">
+      <span class="user-avatar-ring" aria-hidden="true">👤</span>
+      <span class="header-uname" id="top-username">—</span>
+      <span class="header-sep">·</span>
+      <span class="header-bal" id="top-balance">0</span>
+      <span class="header-sym" id="top-sym">Rc</span>
     </div>
-    <div class="brand-center">
-      <span id="brand-name" class="brand-name">Bet Asere · Deportes</span>
-    </div>
-    <div class="user-info">
-      <button class="user-chip" id="btn-user-chip">
-        <div class="avatar" id="avatar">?</div>
-        <div class="user-meta">
-          <span class="uname" id="top-username">—</span>
-        </div>
-      </button>
-      <div class="balance-pill">
-        <span id="top-balance">0</span>
-        <span class="sym" id="top-sym">Rc</span>
-      </div>
-      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    <div class="header-actions">
+      <button type="button" class="header-action-btn logout" id="nav-logout">Salir</button>
+      <button type="button" class="header-action-btn refresh" id="header-refresh">Refrescar</button>
     </div>
   </header>
 
   <main class="content">
+    <div class="sync-strip">
+      <span>Reloj servidor (UTC+0): <b id="srv-utc-clock">--:--:--</b></span>
+      <span>Cuba: <b id="srv-cuba-clock">--:-- --</b></span>
+    </div>
+
     <nav class="nav-3" id="main-nav">
-      <button class="active" data-v="abiertos">⚽ Abiertos (<span id="cnt-open">0</span>)</button>
-      <button data-v="resultados">📋 Resultados (<span id="cnt-res">0</span>)</button>
-      <button data-v="apuestas">🎟 Jugadas (<span id="cnt-bets">0</span>)</button>
+      <button class="active" data-v="abiertos">Abiertos (<span id="cnt-open">0</span>)</button>
+      <button data-v="resultados">Resultados (<span id="cnt-res">0</span>)</button>
+      <button data-v="apuestas">Jugadas (<span id="cnt-bets">0</span>)</button>
     </nav>
 
     <div id="sub-abiertos" class="sub-controls">
-      <div class="bar-mini">
-        <span class="txt" id="open-info">Cargando partidos abiertos…</span>
-        <div style="display:flex;gap:4px;flex-shrink:0">
-          <button class="btn btn-secondary btn-sm" id="btn-toggle-paises">▾ Países</button>
-          <button class="btn btn-blue btn-sm" id="btn-reload">↻</button>
-        </div>
-      </div>
-
       <div class="filters-2">
         <select id="sel-pais"><option value="">Todos los países</option></select>
         <select id="sel-liga"><option value="">Todas las ligas</option></select>
-      </div>
-    </div>
-
-    <div id="sub-resultados" class="sub-controls hidden">
-      <div class="bar-mini">
-        <span class="txt">Marcadores y partidos cerrados</span>
-        <button class="btn btn-blue btn-sm" id="btn-reload-res">↻</button>
-      </div>
-    </div>
-
-    <div id="sub-apuestas" class="sub-controls hidden">
-      <div class="bar-mini">
-        <span class="txt">Toca una jugada para ver detalles o revocar</span>
-        <button class="btn btn-blue btn-sm" id="btn-reload-bets">↻</button>
       </div>
     </div>
 
@@ -357,7 +365,7 @@
 <div class="modal-bg hidden" id="modal-bet">
   <div class="modal">
     <div class="modal-head">
-      <h3>🎟 Apostar</h3>
+      <h3>Apostar</h3>
       <button class="modal-x" data-close>×</button>
     </div>
     <div class="box-info" id="bet-summary"></div>
@@ -385,7 +393,7 @@
 <div class="modal-bg hidden" id="modal-bet-detail">
   <div class="modal">
     <div class="modal-head">
-      <h3>📄 Detalle de jugada</h3>
+      <h3>Detalle de jugada</h3>
       <button class="modal-x" data-close>×</button>
     </div>
     <div class="box-info" id="detail-bet-body"></div>
@@ -461,10 +469,9 @@ const CFG = {
   SUPABASE_ANON:   "sb_publishable__odMLYvStmOs7Gwo2GqJIQ_Ev9m7-Vq",
 };
 
-/* TTL unificado a 15 minutos */
-const TTL = { 
-  STATIC: 24 * 3600 * 1000, 
-  USER: 15 * 60 * 1000, 
+const TTL = {
+  STATIC: 24 * 3600 * 1000,
+  USER: 15 * 60 * 1000,
   MATCHES: 15 * 60 * 1000,
   BETS: 15 * 60 * 1000
 };
@@ -503,9 +510,15 @@ const state = {
   openMatches: [],
   pastMatches: [],
   myBets: [],
+  matchesVersion: 0,
   pendingBet: null,
   selectedBetDetail: null,
   openCountries: new Set(),
+  currentView: "abiertos",
+  bootstrapInFlight: null,
+  serverOffsetMs: 0,
+  relojSincronizado: false,
+  clockSource: "none",
 };
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -513,6 +526,300 @@ const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const show = el => el?.classList.remove("hidden");
 const hide = el => el?.classList.add("hidden");
 const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== RELOJ MAESTRO EN UTC+0 CON ANCLA MONOTÓNICA ===== */
+const CUBA_OFFSET_MODE = "fixed"; // "auto" usa America/Havana | "fixed" usa CUBA_FIXED_OFFSET_HOURS
+const CUBA_FIXED_OFFSET_HOURS = -4; // Cuba mantiene UTC-4 hasta nov 2027
+const MAX_HEADER_DRIFT_MS = 24 * 3600 * 1000;
+const MIN_VALID_UTC_MS = Date.UTC(2024, 0, 1);
+
+const clockAnchor = {
+  serverUtcMs: 0,
+  perfMs: 0,
+  source: "",
+  synced: false,
+};
+
+function parseServerTimestampMs(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return NaN;
+  if (/^\d+$/.test(trimmed)) {
+    const n = Number(trimmed);
+    if (!Number.isFinite(n)) return NaN;
+    return n < 1e12 ? n * 1000 : n;
+  }
+  const normalized = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(trimmed)
+    ? trimmed.replace(" ", "T") + "Z"
+    : trimmed;
+  const ms = Date.parse(normalized);
+  return Number.isFinite(ms) ? ms : NaN;
+}
+
+function registrarTimestampServidorUtc(utcMs, source = "header") {
+  const n = Number(utcMs);
+  if (!Number.isFinite(n) || n < MIN_VALID_UTC_MS) return false;
+
+  if (source === "header" && clockAnchor.synced && clockAnchor.source === "body") {
+    return false;
+  }
+
+  if (source === "header" && clockAnchor.synced) {
+    const refNow = getServerNowMs();
+    if (Math.abs(n - refNow) > MAX_HEADER_DRIFT_MS) {
+      return false;
+    }
+  }
+
+  clockAnchor.serverUtcMs = n;
+  clockAnchor.perfMs = performance.now();
+  clockAnchor.source = source;
+  clockAnchor.synced = true;
+
+  state.serverOffsetMs = n - Date.now();
+  state.relojSincronizado = true;
+  state.clockSource = source;
+  renderServerClocks();
+  return true;
+}
+
+function syncServerClockFromResponse(res, data) {
+  const bodyTs =
+    data?.ahora_ms ??
+    data?.server_now_ms ??
+    data?.server_now_utc ??
+    data?.server_time ??
+    data?.serverTime ??
+    data?.now_utc ??
+    data?.now;
+
+  const bodyMs = parseServerTimestampMs(bodyTs);
+  if (registrarTimestampServidorUtc(bodyMs, "body")) return;
+
+  const hdr = res?.headers?.get("date");
+  if (hdr) registrarTimestampServidorUtc(Date.parse(hdr), "header");
+}
+
+async function sincronizarRelojInicialUTC0() {
+  if (clockAnchor.synced) return true;
+  try {
+    const headers = {};
+    if (state.token) headers["Authorization"] = "Bearer " + state.token;
+    const res = await fetch(CFG.WORKER_PARTIDOS + "/api/bootstrap", { method: "GET", headers, cache: "no-store" });
+    let data = null;
+    if ((res.headers.get("content-type") || "").includes("application/json")) {
+      data = await res.json().catch(() => null);
+    }
+    syncServerClockFromResponse(res, data);
+    if (clockAnchor.synced) return true;
+  } catch (_) {}
+
+  try {
+    const res = await fetch(CFG.WORKER_AUTH + "/", { method: "HEAD", cache: "no-store" });
+    const dateHeader = res.headers.get("date");
+    if (dateHeader && registrarTimestampServidorUtc(Date.parse(dateHeader), "header")) return true;
+  } catch (_) {}
+  return clockAnchor.synced;
+}
+
+function getServerNowMs() {
+  if (clockAnchor.synced) {
+    return clockAnchor.serverUtcMs + (performance.now() - clockAnchor.perfMs);
+  }
+  return Date.now() + (Number.isFinite(state.serverOffsetMs) ? state.serverOffsetMs : 0);
+}
+
+function formatUtcParts(utcMs) {
+  const ms = Number(utcMs);
+  if (!Number.isFinite(ms)) return { time: "—", date: "—", zone: "UTC+0" };
+  const dateObj = new Date(ms);
+  const z = n => String(n).padStart(2, "0");
+  return {
+    time: `${z(dateObj.getUTCHours())}:${z(dateObj.getUTCMinutes())}:${z(dateObj.getUTCSeconds())}`,
+    date: `${z(dateObj.getUTCDate())}/${z(dateObj.getUTCMonth() + 1)}`,
+    zone: "UTC+0",
+  };
+}
+
+function formatCubaFromUtcMs(utcMs, includeSeconds = false) {
+  const ms = Number(utcMs);
+  if (!Number.isFinite(ms)) return { time: "—", date: "—", zone: "CUBA" };
+  const dateObj = new Date(ms);
+
+  if (CUBA_OFFSET_MODE === "fixed") {
+    const d = new Date(ms + CUBA_FIXED_OFFSET_HOURS * 3600 * 1000);
+    const z = n => String(n).padStart(2, "0");
+    const h24 = d.getUTCHours();
+    const ampm = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 || 12;
+    const secPart = includeSeconds ? `:${z(d.getUTCSeconds())}` : "";
+    return {
+      time: `${h12}:${z(d.getUTCMinutes())}${secPart} ${ampm}`,
+      date: `${z(d.getUTCDate())}/${z(d.getUTCMonth() + 1)}`,
+      zone: `UTC${CUBA_FIXED_OFFSET_HOURS}`,
+    };
+  }
+
+  try {
+    const timeOpts = {
+      timeZone: "America/Havana",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    };
+    if (includeSeconds) timeOpts.second = "2-digit";
+    const time = new Intl.DateTimeFormat("es-CU", timeOpts).format(dateObj).toUpperCase();
+    const date = new Intl.DateTimeFormat("es-CU", {
+      timeZone: "America/Havana",
+      day: "2-digit",
+      month: "short",
+    }).format(dateObj);
+    return { time, date, zone: "CUBA" };
+  } catch {
+    const d = new Date(ms + CUBA_FIXED_OFFSET_HOURS * 3600 * 1000);
+    const z = n => String(n).padStart(2, "0");
+    const h24 = d.getUTCHours();
+    const ampm = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 || 12;
+    const secPart = includeSeconds ? `:${z(d.getUTCSeconds())}` : "";
+    return {
+      time: `${h12}:${z(d.getUTCMinutes())}${secPart} ${ampm}`,
+      date: `${z(d.getUTCDate())}/${z(d.getUTCMonth() + 1)}`,
+      zone: `UTC${CUBA_FIXED_OFFSET_HOURS}`,
+    };
+  }
+}
+
+function renderServerClocks() {
+  const nowUtcMs = getServerNowMs();
+  const utc = formatUtcParts(nowUtcMs);
+  const cuba = formatCubaFromUtcMs(nowUtcMs, false);
+  const utcEl = $("#srv-utc-clock");
+  if (utcEl) utcEl.textContent = utc.time;
+  const cubaEl = $("#srv-cuba-clock");
+  if (cubaEl) cubaEl.textContent = cuba.time;
+}
+
+/* ===== BANDERAS DE PAÍSES Y EMOJIS DE COMPETICIONES ===== */
+const COUNTRY_FLAGS = {
+  "argentina": "🇦🇷", "brasil": "🇧🇷", "brazil": "🇧🇷", "colombia": "🇨🇴", "chile": "🇨🇱",
+  "uruguay": "🇺🇾", "paraguay": "🇵🇾", "peru": "🇵🇪", "perú": "🇵🇪", "ecuador": "🇪🇨",
+  "venezuela": "🇻🇪", "bolivia": "🇧🇴", "mexico": "🇲🇽", "méxico": "🇲🇽",
+  "estados unidos": "🇺🇸", "ee.uu.": "🇺🇸", "eeuu": "🇺🇸", "usa": "🇺🇸", "canada": "🇨🇦", "canadá": "🇨🇦",
+  "cuba": "🇨🇺", "costa rica": "🇨🇷", "honduras": "🇭🇳", "guatemala": "🇬🇹", "panama": "🇵🇦", "panamá": "🇵🇦",
+  "el salvador": "🇸🇻", "nicaragua": "🇳🇮", "jamaica": "🇯🇲", "republica dominicana": "🇩🇴", "república dominicana": "🇩🇴",
+  "espana": "🇪🇸", "españa": "🇪🇸", "spain": "🇪🇸", "inglaterra": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "england": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+  "francia": "🇫🇷", "france": "🇫🇷", "alemania": "🇩🇪", "germany": "🇩🇪", "italia": "🇮🇹", "italy": "🇮🇹",
+  "portugal": "🇵🇹", "paises bajos": "🇳🇱", "países bajos": "🇳🇱", "holanda": "🇳🇱", "netherlands": "🇳🇱",
+  "belgica": "🇧🇪", "bélgica": "🇧🇪", "belgium": "🇧🇪", "suiza": "🇨🇭", "austria": "🇦🇹",
+  "escocia": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "scotland": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "gales": "🏴󠁧󠁢󠁷󠁬󠁳󠁿", "wales": "🏴󠁧󠁢󠁷󠁬󠁳󠁿",
+  "irlanda": "🇮🇪", "turquia": "🇹🇷", "turquía": "🇹🇷", "turkey": "🇹🇷", "rusia": "🇷🇺", "ucrania": "🇺🇦",
+  "polonia": "🇵🇱", "croacia": "🇭🇷", "serbia": "🇷🇸", "grecia": "🇬🇷", "rumania": "🇷🇴",
+  "dinamarca": "🇩🇰", "suecia": "🇸🇪", "noruega": "🇳🇴", "finlandia": "🇫🇮", "republica checa": "🇨🇿",
+  "japon": "🇯🇵", "japón": "🇯🇵", "japan": "🇯🇵", "corea del sur": "🇰🇷", "corea": "🇰🇷",
+  "arabia saudita": "🇸🇦", "saudi arabia": "🇸🇦", "china": "🇨🇳", "qatar": "🇶🇦", "catar": "🇶🇦",
+  "emiratos arabes unidos": "🇦🇪", "emiratos árabes unidos": "🇦🇪", "iran": "🇮🇷", "irán": "🇮🇷",
+  "india": "🇮🇳", "indonesia": "🇲🇨", "tailandia": "🇹🇭", "vietnam": "🇻🇳", "australia": "🇦🇺", "nueva zelanda": "🇳🇿",
+  "marruecos": "🇲🇦", "morocco": "🇲🇦", "egipto": "🇪🇬", "egypt": "🇪🇬", "nigeria": "🇳🇬",
+  "sudafrica": "🇿🇦", "sudáfrica": "🇿🇦", "south africa": "🇿🇦", "argelia": "🇩🇿", "tunez": "🇹🇳", "túnez": "🇹🇳",
+  "senegal": "🇸🇳", "ghana": "🇬🇭", "camerun": "🇨🇲", "camerún": "🇨🇲", "costa de marfil": "🇨🇮",
+  "mali": "🇲🇱", "angola": "🇦🇴", "kenia": "🇰🇪", "zambia": "🇿🇲"
+};
+
+const CONTINENT_BY_COUNTRY = {
+  "marruecos": "africa", "morocco": "africa", "egipto": "africa", "egypt": "africa",
+  "nigeria": "africa", "sudafrica": "africa", "sudáfrica": "africa", "south africa": "africa",
+  "argelia": "africa", "tunez": "africa", "túnez": "africa", "senegal": "africa",
+  "ghana": "africa", "camerun": "africa", "camerún": "africa", "costa de marfil": "africa",
+  "mali": "africa", "angola": "africa", "kenia": "africa", "zambia": "africa", "africa": "africa", "áfrica": "africa",
+  "argentina": "america", "brasil": "america", "brazil": "america", "colombia": "america",
+  "chile": "america", "uruguay": "america", "paraguay": "america", "peru": "america", "perú": "america",
+  "ecuador": "america", "venezuela": "america", "bolivia": "america", "mexico": "america", "méxico": "america",
+  "estados unidos": "america", "ee.uu.": "america", "eeuu": "america", "usa": "america",
+  "canada": "america", "canadá": "america", "cuba": "america", "costa rica": "america",
+  "honduras": "america", "guatemala": "america", "panama": "america", "panamá": "america",
+  "el salvador": "america", "nicaragua": "america", "jamaica": "america",
+  "republica dominicana": "america", "república dominicana": "america",
+  "america": "america", "américa": "america", "sudamerica": "america", "sudamérica": "america",
+  "norteamerica": "america", "norteamérica": "america", "concacaf": "america", "conmebol": "america",
+  "espana": "europa_asia", "españa": "europa_asia", "spain": "europa_asia",
+  "inglaterra": "europa_asia", "england": "europa_asia", "francia": "europa_asia", "france": "europa_asia",
+  "alemania": "europa_asia", "germany": "europa_asia", "italia": "europa_asia", "italy": "europa_asia",
+  "portugal": "europa_asia", "paises bajos": "europa_asia", "países bajos": "europa_asia",
+  "holanda": "europa_asia", "netherlands": "europa_asia", "belgica": "europa_asia", "bélgica": "europa_asia",
+  "belgium": "europa_asia", "suiza": "europa_asia", "austria": "europa_asia",
+  "escocia": "europa_asia", "scotland": "europa_asia", "gales": "europa_asia", "wales": "europa_asia",
+  "irlanda": "europa_asia", "turquia": "europa_asia", "turquía": "europa_asia", "turkey": "europa_asia",
+  "rusia": "europa_asia", "ucrania": "europa_asia", "polonia": "europa_asia", "croacia": "europa_asia",
+  "serbia": "europa_asia", "grecia": "europa_asia", "rumania": "europa_asia", "dinamarca": "europa_asia",
+  "suecia": "europa_asia", "noruega": "europa_asia", "finlandia": "europa_asia", "republica checa": "europa_asia",
+  "europa": "europa_asia", "europe": "europa_asia", "uefa": "europa_asia",
+  "japon": "europa_asia", "japón": "europa_asia", "japan": "europa_asia",
+  "corea del sur": "europa_asia", "corea": "europa_asia", "arabia saudita": "europa_asia",
+  "saudi arabia": "europa_asia", "china": "europa_asia", "qatar": "europa_asia", "catar": "europa_asia",
+  "emiratos arabes unidos": "europa_asia", "emiratos árabes unidos": "europa_asia",
+  "iran": "europa_asia", "irán": "europa_asia", "india": "europa_asia", "indonesia": "europa_asia",
+  "tailandia": "europa_asia", "vietnam": "europa_asia", "australia": "europa_asia", "nueva zelanda": "europa_asia",
+  "asia": "europa_asia", "afc": "europa_asia"
+};
+
+function normKey(s) {
+  return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function getCountryFlag(pais) {
+  const k = String(pais || "").trim().toLowerCase();
+  const kNorm = normKey(pais);
+  if (COUNTRY_FLAGS[k]) return COUNTRY_FLAGS[k];
+  if (COUNTRY_FLAGS[kNorm]) return COUNTRY_FLAGS[kNorm];
+  const parts = kNorm.split(/[^a-z0-9]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    const code = (parts[0][0] + parts[1][0]).toUpperCase();
+    if (/^[A-Z]{2}$/.test(code)) {
+      return String.fromCodePoint(...[...code].map(ch => 127397 + ch.charCodeAt(0)));
+    }
+  }
+  if (kNorm.length >= 2) {
+    const code = (kNorm[0] + kNorm[1]).toUpperCase();
+    if (/^[A-Z]{2}$/.test(code)) {
+      return String.fromCodePoint(...[...code].map(ch => 127397 + ch.charCodeAt(0)));
+    }
+  }
+  return "🏳️";
+}
+
+function getCompetitionEmoji(pais, liga) {
+  const lNorm = normKey(liga);
+  const pNorm = normKey(pais);
+  const combined = `${pNorm} ${lNorm}`;
+
+  if (
+    /\b(mundial|world cup|copa del mundo|champions league|europa league|conference league|libertadores|sudamericana|copa america|copa américa|eurocopa|euro |supercopa de europa|super cup|intercontinental|amistosos internacionales|internacional|internacionales|fifa|uefa|conmebol|concacaf|afc|caf)\b/.test(combined)
+  ) {
+    return "🏆";
+  }
+
+  let zone = CONTINENT_BY_COUNTRY[pNorm] || CONTINENT_BY_COUNTRY[kSafe(pais)];
+  if (!zone) {
+    if (/\b(africa|african|caf|marruecos|egipto|nigeria|sudafrica|argelia|tunez|senegal|ghana|camerun)\b/.test(combined)) {
+      zone = "africa";
+    } else if (/\b(america|americano|sudamerica|norteamerica|concacaf|conmebol|argentina|brasil|brazil|colombia|chile|uruguay|mexico|eeuu|usa|canada|cuba|peru|ecuador)\b/.test(combined)) {
+      zone = "america";
+    } else if (/\b(europa|europe|uefa|espana|spain|inglaterra|england|francia|france|alemania|germany|italia|italy|portugal|asia|asian|afc|japon|japan|corea|arabia|china|qatar)\b/.test(combined)) {
+      zone = "europa_asia";
+    }
+  }
+
+  if (zone === "africa") return "🌍";
+  if (zone === "america") return "🌎";
+  if (zone === "europa_asia") return "🌏";
+  return "🏆";
+}
+
+function kSafe(s) {
+  return String(s || "").trim().toLowerCase();
+}
 
 function parseNum(v){
   if(typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -564,15 +871,27 @@ function decodeJwt(t){
 }
 function isJwtExpired(t){
   const p = decodeJwt(t);
-  return !p || Boolean(p.exp && Date.now() >= Number(p.exp)*1000);
+  if (!p) return true;
+  if (!p.exp) return false;
+  const nowMs = clockAnchor.synced ? getServerNowMs() : Date.now();
+  return nowMs >= Number(p.exp) * 1000;
+}
+
+function fmtCubaParts(iso){
+  const raw = String(iso || "").trim();
+  const hasExplicitZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+  const normalized = (!hasExplicitZone && /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(raw))
+    ? raw.replace(" ", "T") + "Z"
+    : raw;
+  const ms = Date.parse(normalized);
+  if(!Number.isFinite(ms)) return { time: "—", date: "—", zone: "CUBA" };
+  return formatCubaFromUtcMs(ms, false);
 }
 
 function fmtCuba(iso){
-  const ms = Date.parse(String(iso||""));
-  if(!Number.isFinite(ms)) return "—";
-  const d = new Date(ms - 4*3600*1000);
-  const z = n => String(n).padStart(2,"0");
-  return `${z(d.getUTCDate())}/${z(d.getUTCMonth()+1)} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`;
+  const p = fmtCubaParts(iso);
+  if(p.time === "—") return "—";
+  return `${p.date} · ${p.time}`;
 }
 
 function validOdd(v){
@@ -582,7 +901,7 @@ function validOdd(v){
 
 function isMatchOpenForBet(m){
   const st = String(m.estado_efectivo || m.estado || "abierto").trim().toLowerCase();
-  if(["cerrado", "finalizado", "anulado", "cancelado", "suspendido"].includes(st)) return false;
+  if(["cerrado", "finalizado", "anulado", "cancelado", "suspendido", "eliminado"].includes(st)) return false;
   return st === "abierto" || st === "";
 }
 
@@ -591,38 +910,102 @@ function canRevokeBet(bet, match){
   if(est !== "pendiente") return false;
   if(!match) return true;
   if(!isMatchOpenForBet(match)) return false;
-  const cierreMs = Date.parse(String(match.cierre_apuestas || match.fecha || ""));
-  if(Number.isFinite(cierreMs) && Date.now() >= cierreMs) return false;
+  const cierreMs = parseServerTimestampMs(match.cierre_efectivo || match.cierre_apuestas || match.fecha || "");
+  if(Number.isFinite(cierreMs) && getServerNowMs() >= cierreMs) return false;
   return true;
+}
+
+/* ===== APLICACIÓN LOCAL DE ESTADO UNIDO (0 REQUESTS EXTRA) ===== */
+function aplicarEstadoPartidoLocal(partidoActualizado, matchesVersion = 0) {
+  if (!partidoActualizado || typeof partidoActualizado !== "object") return;
+  const id = Number(partidoActualizado.id);
+  if (!id) return;
+
+  if (matchesVersion && Number(matchesVersion) > Number(state.matchesVersion || 0)) {
+    state.matchesVersion = Number(matchesVersion);
+  }
+
+  const st = String(partidoActualizado.estado_efectivo || partidoActualizado.estado || "").trim().toLowerCase();
+
+  if (st === "eliminado") {
+    state.openMatches = state.openMatches.filter(m => Number(m.id) !== id);
+    state.pastMatches = state.pastMatches.filter(m => Number(m.id) !== id);
+    cache.set("sports_open", state.openMatches);
+    cache.set("sports_results", state.pastMatches);
+    $("#cnt-res").textContent = state.pastMatches.length;
+    renderResults();
+    refreshOpenViews();
+    return;
+  }
+
+  const prevOpen = state.openMatches.find(m => Number(m.id) === id);
+  const prevPast = state.pastMatches.find(m => Number(m.id) === id);
+  const base = prevOpen || prevPast || null;
+
+  const merged = base ? { ...base, ...partidoActualizado } : { ...partidoActualizado };
+
+  state.openMatches = state.openMatches
+    .map(m => Number(m.id) === id ? { ...m, ...partidoActualizado } : m)
+    .filter(isMatchOpenForBet);
+
+  if (st === "abierto" && validOdd(merged.cuota_local) && validOdd(merged.cuota_empate) && validOdd(merged.cuota_visitante)) {
+    if (!state.openMatches.some(m => Number(m.id) === id) && merged.local && merged.visitante) {
+      state.openMatches = [...state.openMatches, merged];
+    }
+    state.pastMatches = state.pastMatches.filter(m => Number(m.id) !== id);
+  } else if (["cerrado", "finalizado", "anulado"].includes(st)) {
+    if (merged.local && merged.visitante) {
+      state.pastMatches = [merged, ...state.pastMatches.filter(m => Number(m.id) !== id)];
+    } else if (prevPast) {
+      state.pastMatches = state.pastMatches.map(m => Number(m.id) === id ? { ...m, ...partidoActualizado } : m);
+    }
+  }
+
+  cache.set("sports_open", state.openMatches);
+  cache.set("sports_results", state.pastMatches);
+  $("#cnt-res").textContent = state.pastMatches.length;
+  renderResults();
+  refreshOpenViews();
+}
+
+function aplicarEstadosPartidosLocal(lista, matchesVersion = 0) {
+  if (!Array.isArray(lista) || !lista.length) return;
+  for (const p of lista) aplicarEstadoPartidoLocal(p, matchesVersion);
+}
+
+class WorkerApiError extends Error {
+  constructor(message, data = {}) {
+    super(message);
+    this.data = data;
+  }
 }
 
 async function apiWorker(base, path, { method="POST", body=null, auth=true }={}){
   const headers = { "Content-Type": "application/json" };
   if(auth && state.token) headers["Authorization"] = "Bearer " + state.token;
-  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(base + path, { method, headers, cache: "no-store", body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(()=>({}));
+  syncServerClockFromResponse(res, data);
+
+  if (data.partido) aplicarEstadoPartidoLocal(data.partido, data.matches_version);
+  if (Array.isArray(data.partidos_actualizados)) aplicarEstadosPartidosLocal(data.partidos_actualizados, data.matches_version);
+
   if(!res.ok || data.ok === false){
     const sErr = extraerSaldo(data);
     if(sErr !== null && sErr > 0) setBalance(sErr);
-    throw new Error(data.error || data.message || data.detail || `HTTP ${res.status}`);
+    throw new WorkerApiError(data.error || data.message || data.detail || `HTTP ${res.status}`, data);
   }
   return data;
-}
-
-async function sbGet(path){
-  const res = await fetch(`${CFG.SUPABASE_URL}/${path}`, {
-    headers: { apikey: CFG.SUPABASE_ANON, Authorization: `Bearer ${CFG.SUPABASE_ANON}` },
-  });
-  if(!res.ok) throw new Error(`Supabase ${res.status}`);
-  return res.json();
 }
 
 async function tursoRead(sql, args=[]){
   const res = await fetch(CFG.TURSO_URL + "/v2/pipeline", {
     method: "POST",
+    cache: "no-store",
     headers: { Authorization: `Bearer ${CFG.TURSO_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({ requests: [{ type: "execute", stmt: { sql, args } }, { type: "close" }] }),
   });
+  syncServerClockFromResponse(res, null);
   const data = await res.json();
   const exec = data?.results?.[0];
   if(!exec || exec.type === "error") throw new Error("Error Turso");
@@ -642,153 +1025,173 @@ function setBalance(val){
   renderUser();
 }
 
-async function loadBranding(force=false){
-  const c = !force && cache.get("branding", TTL.STATIC);
-  if(c){ state.branding = c; applyBranding(); return; }
-  try{
-    const rows = await sbGet("app_branding?id=eq.1&select=casino_name,logo_url,primary_color,accent_color");
-    state.branding = rows?.[0] || null;
-    cache.set("branding", state.branding);
-  }catch{ state.branding = cache.getAny("branding") || null; }
-  applyBranding();
-}
-
 function applyBranding(){
   const b = state.branding || {};
   const name = b.casino_name || "Bet Asere";
   document.title = `${name} — Deportes`;
-  $("#brand-name").textContent = `${name} · Deportes`;
   $("#brand-auth-name").textContent = name;
-  if(b.logo_url){ const img = $("#brand-logo"); img.src = b.logo_url; show(img); hide($("#brand-badge")); }
-}
-
-async function loadEconomy(force=false){
-  const c = !force && cache.get("economy", TTL.STATIC);
-  if(c){ state.economy = c; applyEconomy(); return; }
-  try{
-    const rows = await sbGet("economy_config?id=eq.1&select=token_symbol,bet_revoke_fee_pct");
-    state.economy = rows?.[0] || null;
-    cache.set("economy", state.economy);
-  }catch{ state.economy = cache.getAny("economy") || null; }
-  applyEconomy();
 }
 
 function applyEconomy(){
-  const sym = state.economy?.token_symbol || "Rc";
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "Rc";
   $("#top-sym").textContent = sym;
   $("#bet-sym").textContent = sym;
-}
-
-async function loadUserFromTurso(force=false){
-  const key = `user_${state.userId}`;
-  const c = !force && cache.get(key, TTL.USER);
-  if(c){ state.user = c; renderUser(); return; }
-  try{
-    const rows = await tursoRead(
-      "SELECT id, username, phone, tokens, referral_code, card_number FROM users WHERE id = ? LIMIT 1",
-      [{ type: "integer", value: String(state.userId) }]
-    );
-    if(rows[0]){
-      rows[0].tokens = parseNum(rows[0].tokens);
-      state.user = rows[0];
-      cache.set(key, state.user);
-      renderUser();
-      return;
-    }
-  }catch{}
-  const fb = cache.getAny(key);
-  if(fb){ fb.tokens = parseNum(fb.tokens); state.user = fb; renderUser(); }
 }
 
 function renderUser(){
   if(!state.user) return;
   $("#top-username").textContent = state.user.username || "Jugador";
-  $("#avatar").textContent = (state.user.username || "?").slice(0,1).toUpperCase();
   $("#top-balance").textContent = fmt(state.user.tokens);
   if(!$("#modal-bet").classList.contains("hidden")){
-    const sym = state.economy?.token_symbol || "Rc";
+    const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "Rc";
     $("#bet-bal").textContent = `${fmt(state.user.tokens)} ${sym}`;
   }
 }
 
-/* CACHE LOCAL: 15 min. Si no expiró, no llama al Worker */
-async function loadResults(force=false){
-  if(!force){
-    const cr = cache.get("sports_results", TTL.MATCHES);
-    if(Array.isArray(cr)){
-      state.pastMatches = cr;
-      $("#cnt-res").textContent = state.pastMatches.length;
-      renderResults();
-      return;
+function hasFreshLocalData(){
+  if (!state.userId) return false;
+  const uOk = Boolean(cache.get(`user_${state.userId}`, TTL.USER));
+  const eOk = Boolean(cache.get("economy_v2", TTL.STATIC));
+  const oOk = Array.isArray(cache.get("sports_open", TTL.MATCHES));
+  const rOk = Array.isArray(cache.get("sports_results", TTL.MATCHES));
+  const bOk = Array.isArray(cache.get(`sports_bets_${state.userId}`, TTL.BETS));
+  return uOk && eOk && oOk && rOk && bOk;
+}
+
+function hydrateFromLocalCache(){
+  const cb = cache.getAny("branding_v2");
+  if(cb){ state.branding = cb; applyBranding(); }
+
+  const ce = cache.getAny("economy_v2");
+  if(ce){ state.economy = ce; applyEconomy(); }
+
+  const cu = state.userId ? cache.getAny(`user_${state.userId}`) : null;
+  if(cu){ cu.tokens = parseNum(cu.tokens); state.user = cu; renderUser(); }
+
+  const co = cache.getAny("sports_open");
+  if(Array.isArray(co)){
+    state.openMatches = co.filter(isMatchOpenForBet);
+    refreshOpenViews();
+  }
+
+  const cr = cache.getAny("sports_results");
+  if(Array.isArray(cr)){
+    state.pastMatches = cr;
+    $("#cnt-res").textContent = state.pastMatches.length;
+    renderResults();
+  }
+
+  const cbets = state.userId ? cache.getAny(`sports_bets_${state.userId}`) : null;
+  if(Array.isArray(cbets)){
+    state.myBets = cbets;
+    renderMyBets();
+  }
+}
+
+/* LLAMADA ATÓMICA ÚNICA AL WORKER (/api/bootstrap) */
+async function syncBootstrap(force = false){
+  if (!force && hasFreshLocalData() && clockAnchor.synced) {
+    hydrateFromLocalCache();
+    return;
+  }
+  if (state.bootstrapInFlight) return state.bootstrapInFlight;
+
+  state.bootstrapInFlight = (async () => {
+    try {
+      const data = await apiWorker(CFG.WORKER_PARTIDOS, "/api/bootstrap", {
+        method: "GET",
+        auth: Boolean(state.token),
+      });
+
+      if (data.matches_version) state.matchesVersion = Number(data.matches_version);
+      if (data.branding) {
+        state.branding = data.branding;
+        cache.set("branding_v2", data.branding);
+        applyBranding();
+      }
+      if (data.economy) {
+        state.economy = data.economy;
+        cache.set("economy_v2", data.economy);
+        applyEconomy();
+      }
+      if (data.user) {
+        data.user.tokens = parseNum(data.user.tokens);
+        state.user = data.user;
+        if (state.userId) cache.set(`user_${state.userId}`, state.user);
+        renderUser();
+      }
+      if (Array.isArray(data.partidos)) {
+        state.openMatches = data.partidos.filter(isMatchOpenForBet);
+        cache.set("sports_open", state.openMatches);
+        refreshOpenViews();
+      }
+      if (Array.isArray(data.resultados)) {
+        state.pastMatches = data.resultados;
+        cache.set("sports_results", state.pastMatches);
+        $("#cnt-res").textContent = state.pastMatches.length;
+        renderResults();
+      }
+      if (Array.isArray(data.apuestas) && state.userId) {
+        state.myBets = data.apuestas;
+        cache.set(`sports_bets_${state.userId}`, state.myBets);
+        renderMyBets();
+      }
+    } catch (err) {
+      if (state.userId) {
+        tursoRead(
+          "SELECT id, username, phone, tokens, referral_code, card_number FROM users WHERE id = ? LIMIT 1",
+          [{ type: "integer", value: String(state.userId) }]
+        ).then(rows => {
+          if (rows?.[0]) {
+            rows[0].tokens = parseNum(rows[0].tokens);
+            state.user = rows[0];
+            cache.set(`user_${state.userId}`, state.user);
+            renderUser();
+          }
+        }).catch(() => {});
+      }
+      throw err;
+    } finally {
+      state.bootstrapInFlight = null;
     }
-  }
-  try{
-    const data = await apiWorker(CFG.WORKER_PARTIDOS, "/api/resultados", { method:"GET", auth:false });
-    const list = extractMatchList(data);
-    state.pastMatches = list;
-    cache.set("sports_results", state.pastMatches);
-  }catch{
-    state.pastMatches = cache.getAny("sports_results") || [];
-  }
-  $("#cnt-res").textContent = state.pastMatches.length;
-  renderResults();
-}
+  })();
 
-function extractMatchList(data){
-  if(Array.isArray(data)) return data;
-  if(Array.isArray(data?.partidos)) return data.partidos;
-  if(Array.isArray(data?.resultados)) return data.resultados;
-  if(Array.isArray(data?.matches)) return data.matches;
-  if(Array.isArray(data?.data)) return data.data;
-  return [];
-}
-
-/* CACHE LOCAL: 15 min. Si no expiró, no llama al Worker */
-async function loadMatches(force=false){
-  if(!force){
-    const c = cache.get("sports_open", TTL.MATCHES);
-    if(Array.isArray(c)){
-      state.openMatches = c.filter(isMatchOpenForBet);
-      refreshOpenViews();
-      await loadResults(false);
-      renderMyBets();
-      return;
-    }
-  }
-  let list = [];
-  try{
-    const data = await apiWorker(CFG.WORKER_PARTIDOS, "/api/partidos", { method:"GET", auth:false });
-    list = extractMatchList(data);
-  }catch{
-    list = cache.getAny("sports_open") || [];
-  }
-  state.openMatches = list.filter(isMatchOpenForBet);
-  cache.set("sports_open", state.openMatches);
-  refreshOpenViews();
-  await loadResults(force);
-  renderMyBets();
-}
-
-function refreshOpenViews(){
-  $("#cnt-open").textContent = state.openMatches.length;
-  populateFilters(state.openMatches);
-  renderOpenMatches(state.openMatches);
+  return state.bootstrapInFlight;
 }
 
 function populateFilters(openMatches){
   const curPais = $("#sel-pais").value;
   const curLiga = $("#sel-liga").value;
   const paises = [...new Set(openMatches.map(m => String(m.pais || "General").trim() || "General"))].sort((a,b)=>a.localeCompare(b));
-  $("#sel-pais").innerHTML = `<option value="">Todos los países</option>` + paises.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  $("#sel-pais").innerHTML = `<option value="">Todos los países</option>` + paises.map(p => {
+    const flag = getCountryFlag(p);
+    return `<option value="${esc(p)}">${flag} ${esc(p)}</option>`;
+  }).join("");
   if(paises.includes(curPais)) $("#sel-pais").value = curPais;
 
   const pSel = $("#sel-pais").value;
   const ligas = [...new Set(openMatches
     .filter(m => !pSel || (String(m.pais || "General").trim() || "General") === pSel)
-    .map(m => String(m.liga || "General").trim() || "General")
-  )].sort((a,b)=>a.localeCompare(b));
-  $("#sel-liga").innerHTML = `<option value="">Todas las ligas</option>` + ligas.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
-  if(ligas.includes(curLiga)) $("#sel-liga").value = curLiga;
+    .map(m => ({
+      liga: String(m.liga || "General").trim() || "General",
+      pais: String(m.pais || "General").trim() || "General"
+    }))
+    .map(x => JSON.stringify(x))
+  )].map(s => JSON.parse(s));
+
+  const uniqueLigNames = [...new Set(ligas.map(x => x.liga))].sort((a,b)=>a.localeCompare(b));
+  $("#sel-liga").innerHTML = `<option value="">Todas las ligas</option>` + uniqueLigNames.map(l => {
+    const sample = ligas.find(x => x.liga === l);
+    const compEmoji = getCompetitionEmoji(sample?.pais || pSel, l);
+    return `<option value="${esc(l)}">${compEmoji} ${esc(l)}</option>`;
+  }).join("");
+  if(uniqueLigNames.includes(curLiga)) $("#sel-liga").value = curLiga;
+}
+
+function refreshOpenViews(){
+  $("#cnt-open").textContent = state.openMatches.length;
+  populateFilters(state.openMatches);
+  renderOpenMatches(state.openMatches);
 }
 
 function renderOpenMatches(openMatches){
@@ -800,7 +1203,6 @@ function renderOpenMatches(openMatches){
     return (!pSel || p === pSel) && (!lSel || l === lSel);
   });
 
-  $("#open-info").textContent = `${list.length} partido(s) abierto(s)`;
   const wrap = $("#open-list");
   if(!list.length){
     wrap.innerHTML = `<div class="empty">No hay partidos abiertos en este momento.</div>`;
@@ -818,6 +1220,8 @@ function renderOpenMatches(openMatches){
   wrap.innerHTML = paises.map(pais => {
     const items = map.get(pais);
     const isOpen = state.openCountries.has(pais) || Boolean(pSel);
+    const flag = getCountryFlag(pais);
+
     const cards = items.map(m => {
       const has1 = validOdd(m.cuota_local);
       const hasX = validOdd(m.cuota_empate);
@@ -825,15 +1229,22 @@ function renderOpenMatches(openMatches){
       const c1 = parseNum(m.cuota_local);
       const cx = parseNum(m.cuota_empate);
       const c2 = parseNum(m.cuota_visitante);
+      const ligaStr = String(m.liga || "General").trim() || "General";
+      const compEmoji = getCompetitionEmoji(pais, ligaStr);
+      const dt = fmtCubaParts(m.fecha);
+
       return `
         <div class="ev-card">
           <div class="ev-top">
             <div style="min-width:0;flex:1">
-              <div class="ev-league">${esc(m.liga || "General")}</div>
+              <div class="ev-league">${compEmoji} ${esc(ligaStr)}</div>
               <div class="ev-teams">${esc(m.local)} vs ${esc(m.visitante)}</div>
-              <div class="ev-time">${esc(fmtCuba(m.fecha))} UTC-4</div>
             </div>
-            <span class="ev-tag">ABIERTO</span>
+            <div class="ev-dt">
+              <span class="ev-dt-time">${esc(dt.time)}</span>
+              <span class="ev-dt-date">${esc(dt.date)}</span>
+              <span class="ev-dt-zone">${esc(dt.zone)}</span>
+            </div>
           </div>
           <div class="market-3">
             <button type="button" class="m-btn" ${has1 ? `onclick="openBet(${m.id},'local',${c1})"` : "disabled"}>
@@ -853,7 +1264,7 @@ function renderOpenMatches(openMatches){
     return `
       <div class="acc-item ${isOpen?"open":""}" data-pais="${esc(pais)}">
         <button type="button" class="acc-head">
-          <span class="acc-title">🌍 ${esc(pais)}</span>
+          <span class="acc-title">${flag} ${esc(pais)}</span>
           <span class="acc-meta"><span class="acc-badge">${items.length}</span><span class="acc-arr">▸</span></span>
         </button>
         <div class="acc-body">${cards}</div>
@@ -881,11 +1292,15 @@ function renderResults(){
   }
   wrap.innerHTML = state.pastMatches.map(m => {
     const score = m.resultado || String(m.estado || "cerrado").toUpperCase();
+    const paisStr = String(m.pais || "General").trim() || "General";
+    const ligaStr = String(m.liga || "General").trim() || "General";
+    const flag = getCountryFlag(paisStr);
+    const compEmoji = getCompetitionEmoji(paisStr, ligaStr);
     return `
       <div class="res-row">
         <div class="res-main">
           <div class="res-teams">${esc(m.local)} vs ${esc(m.visitante)}</div>
-          <div class="res-sub">${esc(m.pais||"General")} · ${esc(m.liga||"General")} · ${esc(fmtCuba(m.fecha))}</div>
+          <div class="res-sub">${flag} ${esc(paisStr)} · ${compEmoji} ${esc(ligaStr)} · ${esc(fmtCuba(m.fecha))}</div>
         </div>
         <span class="res-score">${esc(score)}</span>
       </div>
@@ -893,19 +1308,21 @@ function renderResults(){
   }).join("");
 }
 
-window.openBet = async function(matchId, seleccion, cuota){
+window.openBet = function(matchId, seleccion, cuota){
   const m = state.openMatches.find(x => Number(x.id) === Number(matchId));
   if(!m || !isMatchOpenForBet(m)) return toast("Partido no disponible para apostar", true);
   if(!validOdd(cuota)) return toast("Cuota no disponible", true);
-  await loadUserFromTurso(false);
 
-  const sym = state.economy?.token_symbol || "Rc";
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "Rc";
   const labelOp = seleccion === "local" ? `1 · ${m.local}` : seleccion === "empate" ? "X · Empate" : `2 · ${m.visitante}`;
   state.pendingBet = { match: m, seleccion, cuota: parseNum(cuota), labelOp };
 
+  const paisStr = String(m.pais || "General").trim() || "General";
+  const ligaStr = String(m.liga || "General").trim() || "General";
+
   $("#bet-summary").innerHTML = `
     <div class="box-row"><span>Partido:</span><strong>${esc(m.local)} vs ${esc(m.visitante)}</strong></div>
-    <div class="box-row"><span>Liga:</span><span>${esc(m.pais||"General")} · ${esc(m.liga||"General")}</span></div>
+    <div class="box-row"><span>Liga:</span><span>${getCountryFlag(paisStr)} ${esc(paisStr)} · ${getCompetitionEmoji(paisStr, ligaStr)} ${esc(ligaStr)}</span></div>
     <div class="box-row"><span>Jugada:</span><strong>${esc(labelOp)}</strong></div>
   `;
   $("#bet-monto").value = "";
@@ -918,7 +1335,7 @@ window.openBet = async function(matchId, seleccion, cuota){
 };
 
 function calcBet(){
-  const sym = state.economy?.token_symbol || "Rc";
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "Rc";
   const amt = parseNum($("#bet-monto").value || 0);
   const odd = parseNum(state.pendingBet?.cuota || 1);
   $("#bet-pago").textContent = `${fmt(amt * odd)} ${sym}`;
@@ -928,14 +1345,13 @@ async function sendBet(){
   const p = state.pendingBet;
   if(!p) return;
   const monto = parseNum($("#bet-monto").value);
-  const sym = state.economy?.token_symbol || "Rc";
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "Rc";
   const msg = $("#msg-bet");
 
   if(!Number.isFinite(monto) || monto <= 0){
     msg.textContent = "Monto inválido"; msg.className = "msg error"; return;
   }
 
-  await loadUserFromTurso(false);
   const saldoActual = parseNum(state.user?.tokens);
 
   const btn = $("#btn-send-bet");
@@ -945,12 +1361,9 @@ async function sendBet(){
       method: "POST",
       auth: true,
       body: {
-        userId: String(state.userId),
-        usuarioId: Number(state.userId),
         partidoId: Number(p.match.id),
         seleccion: p.seleccion,
         monto,
-        cantidad: monto,
       },
     });
 
@@ -958,37 +1371,22 @@ async function sendBet(){
     if(saldoResp !== null) setBalance(saldoResp);
     else if(saldoActual > 0) setBalance(Math.max(0, saldoActual - monto));
 
-    await loadMyBets(true);
+    if(res.apuesta && typeof res.apuesta === "object"){
+      state.myBets = [res.apuesta, ...state.myBets.filter(x => Number(x.id) !== Number(res.apuesta.id))];
+      if(state.userId) cache.set(`sports_bets_${state.userId}`, state.myBets);
+      renderMyBets();
+    }
+
     toast("Apuesta registrada");
     msg.textContent = "Apuesta registrada"; msg.className = "msg ok";
-    setTimeout(()=>{ hide($("#modal-bet")); btn.disabled = false; }, 250);
+    setTimeout(()=>{ hide($("#modal-bet")); btn.disabled = false; }, 220);
   }catch(err){
-    await loadUserFromTurso(true);
     const saldoSync = parseNum(state.user?.tokens);
     const detalle = err.message || "Error al registrar la apuesta";
     msg.textContent = `${detalle} (Saldo: ${fmt(saldoSync)} ${sym})`;
     msg.className = "msg error";
     btn.disabled = false;
   }
-}
-
-async function loadMyBets(force=false){
-  if(!state.userId) return;
-  const key = `sports_bets_${state.userId}`;
-  if(!force){
-    const c = cache.get(key, TTL.BETS);
-    if(Array.isArray(c)){ state.myBets = c; renderMyBets(); return; }
-  }
-  try{
-    const data = await apiWorker(CFG.WORKER_PARTIDOS, `/api/apuestas?userId=${encodeURIComponent(String(state.userId))}`, { method:"GET", auth:true });
-    const list = Array.isArray(data) ? data : (data.apuestas || []);
-    state.myBets = list;
-    cache.set(key, list);
-  }catch{
-    const fb = cache.getAny(key);
-    if(Array.isArray(fb)) state.myBets = fb;
-  }
-  renderMyBets();
 }
 
 function getRevokeFeePct(){
@@ -999,16 +1397,17 @@ function getRevokeFeePct(){
   return Math.max(0, Math.min(1, n));
 }
 
-window.openBetDetail = async function(betId){
-  await loadEconomy(false);
+window.openBetDetail = function(betId){
   const b = state.myBets.find(x => Number(x.id) === Number(betId));
   if(!b) return toast("Jugada no encontrada", true);
 
   const pId = Number(b.partido_id ?? b.match_id);
   const m = state.openMatches.find(x => Number(x.id) === pId) || state.pastMatches.find(x => Number(x.id) === pId);
-  const sym = state.economy?.token_symbol || "Rc";
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "Rc";
   const title = m ? `${m.local} vs ${m.visitante}` : `Partido #${pId}`;
-  const ligaInfo = m ? `${m.pais || "General"} · ${m.liga || "General"}` : `ID #${pId}`;
+  const paisStr = m ? (String(m.pais || "General").trim() || "General") : "";
+  const ligaStr = m ? (String(m.liga || "General").trim() || "General") : "";
+  const ligaInfo = m ? `${getCountryFlag(paisStr)} ${paisStr} · ${getCompetitionEmoji(paisStr, ligaStr)} ${ligaStr}` : `ID #${pId}`;
   const sel = String(b.seleccion || b.opcion || "").toLowerCase();
   const selLbl = sel === "local" ? (m ? `1 · ${m.local}` : "1 · Local")
     : sel === "empate" ? "X · Empate"
@@ -1090,18 +1489,27 @@ async function confirmDetailRevoke(){
       auth: true,
       body: {
         apuestaId: sel.betId,
-        userId: String(state.userId),
       },
     });
 
     const saldoResp = extraerSaldo(res);
     if(saldoResp !== null) setBalance(saldoResp);
 
-    await loadMyBets(true);
+    const updated = res.apuesta && typeof res.apuesta === "object"
+      ? res.apuesta
+      : null;
+
+    state.myBets = state.myBets.map(x => {
+      if (Number(x.id) !== Number(sel.betId)) return x;
+      return updated ? { ...x, ...updated } : { ...x, estado: "revocada" };
+    });
+    if(state.userId) cache.set(`sports_bets_${state.userId}`, state.myBets);
+    renderMyBets();
+
     toast("Apuesta revocada");
     msg.textContent = "Apuesta revocada";
     msg.className = "msg ok";
-    setTimeout(()=>{ hide($("#modal-bet-detail")); btn.disabled = false; state.selectedBetDetail = null; }, 250);
+    setTimeout(()=>{ hide($("#modal-bet-detail")); btn.disabled = false; state.selectedBetDetail = null; }, 220);
   }catch(err){
     msg.textContent = err.message || "No se pudo revocar";
     msg.className = "msg error";
@@ -1111,7 +1519,7 @@ async function confirmDetailRevoke(){
 
 function renderMyBets(){
   $("#cnt-bets").textContent = state.myBets.length;
-  const sym = state.economy?.token_symbol || "Rc";
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "Rc";
   const wrap = $("#bets-list");
   if(!state.myBets.length){
     wrap.innerHTML = `<div class="empty">Aún no tienes apuestas registradas.</div>`;
@@ -1145,7 +1553,6 @@ function renderMyBets(){
   }).join("");
 }
 
-/* AUTH Y PESTAÑAS */
 function setAuthTab(tab){
   $$(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===tab));
   $("#form-login").classList.toggle("hidden", tab!=="login");
@@ -1208,69 +1615,28 @@ function logout(){
 }
 
 function switchMainView(v){
+  state.currentView = v;
   $$("#main-nav button").forEach(b=>b.classList.toggle("active", b.dataset.v===v));
   $("#sub-abiertos").classList.toggle("hidden", v!=="abiertos");
-  $("#sub-resultados").classList.toggle("hidden", v!=="resultados");
-  $("#sub-apuestas").classList.toggle("hidden", v!=="apuestas");
 
   $("#pane-abiertos").classList.toggle("hidden", v!=="abiertos");
   $("#pane-resultados").classList.toggle("hidden", v!=="resultados");
   $("#pane-apuestas").classList.toggle("hidden", v!=="apuestas");
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if(v === "resultados") loadResults(false).catch(()=>{});
-  if(v === "apuestas") loadMyBets(false).catch(()=>{});
 }
 
 async function bootApp(){
   hide($("#auth-screen")); show($("#app"));
-  const cu = cache.getAny(`user_${state.userId}`);
-  if(cu){ cu.tokens = parseNum(cu.tokens); state.user = cu; renderUser(); }
-  
-  await Promise.all([loadBranding(), loadEconomy(), loadUserFromTurso(false), loadMatches(false), loadMyBets(false)]);
-  
+  renderServerClocks();
+  hydrateFromLocalCache();
+  await syncBootstrap(true).catch(()=>{});
   attachClickSounds();
 }
 
-/* El botón "↻" ya NO fuerza al Worker: solo recarga si el TTL de 15 min expiró */
-$("#btn-reload").onclick = () => {
-  const cached = cache.get("sports_open", TTL.MATCHES);
-  if (Array.isArray(cached)) {
-    toast("Mostrando datos de caché local (válidos)");
-    loadMatches(false);
-  } else {
-    toast("Caché expirada, contactando Worker...");
-    loadMatches(true);
-  }
-};
-
-$("#btn-reload-res").onclick = () => {
-  const cached = cache.get("sports_results", TTL.MATCHES);
-  if (Array.isArray(cached)) {
-    toast("Mostrando caché local");
-    loadResults(false);
-  } else {
-    loadResults(true).then(()=>toast("Resultados actualizados")).catch(e=>toast(e.message,true));
-  }
-};
-
-$("#btn-reload-bets").onclick = () => {
-  const key = `sports_bets_${state.userId}`;
-  const cached = cache.get(key, TTL.BETS);
-  if (Array.isArray(cached)) {
-    toast("Mostrando caché local");
-    loadMyBets(false);
-  } else {
-    Promise.all([loadEconomy(true), loadUserFromTurso(true), loadMyBets(true)]).then(()=>toast("Jugadas actualizadas")).catch(e=>toast(e.message,true));
-  }
-};
-
-$("#btn-toggle-paises").onclick = ()=>{
-  const all = [...new Set(state.openMatches.map(m => String(m.pais || "General").trim() || "General"))];
-  const anyClosed = all.some(c => !state.openCountries.has(c));
-  state.openCountries.clear();
-  if(anyClosed) all.forEach(c => state.openCountries.add(c));
-  renderOpenMatches(state.openMatches);
+$("#header-refresh").onclick = async () => {
+  toast("Sincronizando…");
+  await syncBootstrap(true).then(() => toast("Actualizado")).catch(e => toast(e.message, true));
 };
 
 $("#sel-pais").onchange = ()=>refreshOpenViews();
@@ -1292,17 +1658,25 @@ $$(".tab").forEach(t=>t.onclick = ()=>setAuthTab(t.dataset.tab));
 $("#form-login").onsubmit = doLogin;
 $("#form-register").onsubmit = doRegister;
 $("#nav-logout").onclick = logout;
-$("#btn-user-chip").onclick = ()=>{ window.location.reload(); };
+$("#btn-user-chip").onclick = async ()=>{
+  await syncBootstrap(true).then(() => toast("Saldo y reloj sincronizados")).catch(e => toast(e.message, true));
+};
 $$("#main-nav button").forEach(b=>b.onclick = ()=>switchMainView(b.dataset.v));
 
 (async function init(){
-  await loadBranding();
-  if(!state.token) return;
-  if(isJwtExpired(state.token)){ logout(); return; }
+  renderServerClocks();
+  setInterval(renderServerClocks, 1000);
+
+  hydrateFromLocalCache();
+  if(!state.token){
+    await sincronizarRelojInicialUTC0();
+    return;
+  }
   const p = decodeJwt(state.token);
   state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
-  if(Number.isInteger(state.userId)) await bootApp();
-  else logout();
+  if(!Number.isInteger(state.userId)){ logout(); return; }
+  await bootApp();
+  if(clockAnchor.synced && isJwtExpired(state.token)) logout();
 })();
 </script>
 </body>
